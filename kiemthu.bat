@@ -39,6 +39,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
+pushd "%~dp0" >nul
 if not exist out mkdir out
 if exist sources_tmp.txt del /q sources_tmp.txt
 
@@ -53,14 +54,16 @@ if exist sources_tmp.txt del /q sources_tmp.txt
 
 if not "%COMPILE_RC%"=="0" (
     echo [LOI] Bien dich that bai!
+    popd >nul
     exit /b %COMPILE_RC%
 )
 echo Bien dich thanh cong!
 
 echo.
-echo === CHAY BO KIEM THU TU DONG (CN01 - CN09) ===
-"%JAVA_EXE%" -Dfile.encoding=UTF-8 -ea -cp out vn.dau.cntt.diem.KiemThuTatCa
+echo === CHAY BO KIEM THU TU DONG (CN01 - CN11) ===
+"%JAVA_EXE%" -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -ea -cp out vn.dau.cntt.diem.KiemThuTatCa
 set "TEST_RC=%ERRORLEVEL%"
+popd >nul
 
 if not "%TEST_RC%"=="0" (
     echo.

@@ -1,71 +1,66 @@
-BÁO CÁO KẾT QUẢ KIỂM THỬ – ĐỀ TÀI 2 (AJP201)
-Ngày kiểm thử: 2026-12-05
-Trình biên dịch & Máy ảo: OpenJDK 21.0.13.1 LTS (Temurin-21.0.13.1+2) / javac 21.0.13.1
-Lệnh kiểm thử: kiemthu.bat -> vn.dau.cntt.diem.KiemThuTatCa
+=== KIEM TRA PHIEN BAN JAVA ===
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
 
-=== TÓM TẮT KẾT QUẢ ===
-Tổng số ca kiểm thử: 38
-Số ca đạt: 38
-Số ca lỗi: 0
-Trạng thái: ĐẠT TOÀN BỘ (Exit code: 0)
+=== BIEN DICH TOAN BO PROJECT ===
+Bien dich thanh cong!
 
-=== CHI TIẾT TỪNG NHÓM CHỨC NĂNG ===
-1. CN01Test (Mô hình dữ liệu, xếp loại, ngoại lệ): 7/7 ĐẠT
-   - [PASS] Tao SinhVien hop le va chuan hoa khoang trang
-   - [PASS] SinhVien loi khi null, rong hoac chua ky tu cam
-   - [PASS] HocPhan hop le va kiem tra so tin chi bien
-   - [PASS] Diem hop le va tinh diem tong ket theo trong so 10-30-60
-   - [PASS] Diem kiem tra bien am, lon hon 10, NaN va Infinity
-   - [PASS] HocLuc xep loai chinh xac tai cac moc bien va switch expression
-   - [PASS] KetQuaSinhVien, CanhBaoHocVu va ngoai le KhongTimThayException
-
-2. CN02Test (Kho dữ liệu Map<String, List<Diem>> & ReentrantLock theo lớp): 4/4 ĐẠT
-   - [PASS] Them SV, HocPhan, nhap diem moi va ghi de diem cung ky
-   - [PASS] Bao loi khi nhap diem cho SV hoac HP khong ton tai va du lieu null
-   - [PASS] Moi lop su dung mot ReentrantLock rieng biet
-   - [PASS] Da luong nhap diem dong thoi cung lop va khac lop khong mat du lieu
-
-3. CN03Test (Tính GPA, xếp loại, groupingBy + averagingDouble, Top 3): 4/4 ĐẠT
-   - [PASS] Tinh GPA co trong so tin chi va xep loai HocLuc
-   - [PASS] Nhom theo lop va tinh GPA trung binh bang groupingBy + averagingDouble
-   - [PASS] Lay Top 3 moi lop xu ly lop du, lop thieu va dong diem
-   - [PASS] Tinh GPA theo tung hoc ky sap xep tang dan
-
-4. CN04Test (Mở rộng: Cảnh báo học vụ 2 kỳ liên tiếp - Optional): 4/4 ĐẠT
-   - [PASS] Sinh vien 0 ky hoac 1 ky duoi nguong -> Optional.empty()
-   - [PASS] Hai ky lien tiep GPA duoi nguong -> tra ve Optional chua CanhBaoHocVu
-   - [PASS] Ba ky xen ke (duoi - dat - duoi) khong canh bao
-   - [PASS] Truyen nguong tuy chinh va kiem tra ngoai le khi SV khong ton tai hoac nguong sai
-
-5. CN05Test (Lưu trữ bền vững & xuất bảng điểm CSV): 3/3 ĐẠT
-   - [PASS] Luu du lieu ra tep roi nap lai vao kho moi khop 100% (bao gom tieng Viet UTF-8)
-   - [PASS] Xuat bang diem CSV dung dinh dang, du cot GPA, XepLoai, CanhBao
-   - [PASS] Nap du lieu khi tep chua ton tai va khi tep bi hong dinh dang
-
-6. CN06Test (Luồng nền ScheduledExecutorService): 2/2 ĐẠT
-   - [PASS] Luong nen tu dong tinh lai cache GPA va luu tep dinh ky
-   - [PASS] Kiem tra tham so chu ky khong hop le va goi batDau/dung nhieu lan an toan
-
-7. CN07Test (Bộ xử lý lệnh NHAP, XEM, TOP, CSV, HELP, THOAT): 3/3 ĐẠT
-   - [PASS] Lenh NHAP va XEM SV hoat dong dung, hien thi canh bao khi 2 ky duoi nguong
-   - [PASS] Lenh TOP, XEM LOP, CSV, HELP va THOAT hoat dong chinh xac
-   - [PASS] Xu ly bien: lenh rong, sai cu phap, diem chu, SV khong ton tai, CSV path traversal
-
-8. CN08Test (Máy chủ TCP đa luồng MayChuDiem & XuLyKetNoiClient): 2/2 ĐẠT
-   - [PASS] Nhieu client TCP ket noi song song, gui NHAP/XEM/TOP/THOAT thanh cong
-   - [PASS] Client ngat ket noi dot ngot khong lam anh huong server va client khac
-
-9. CN09Test (Máy khách TCP console MayKhachGiangVien): 2/2 ĐẠT
-   - [PASS] MayKhachGiangVien gui lenh NHAP, bo qua dong trong, xem TOP va THOAT
-   - [PASS] MayKhachGiangVien thong bao than thien khi khong ket noi duoc server
-
-10. CN10MoRongTest (Mở rộng tự chọn: THEM SV/HP, THONGKE, CSV LOP): 3/3 ĐẠT
-   - [PASS] Thong ke so luong sinh vien theo tung bac HocLuc
-   - [PASS] Lenh THEM SV, THEM HP (ho tro ten trong ngoac kep) va THONGKE qua BoXuLyLenh
-   - [PASS] Xuat CSV rieng theo tung lop va lenh CSV LOP <maLop>
-
-11. CN11SuaLoiTest (Khắc phục đồng thời, ngắt kết nối, timeout, CSV): 4/4 ĐẠT
-   - [PASS] Loi #1: Doi lop SV song song voi nhapDiem khong mat du lieu va khong deadlock
-   - [PASS] Loi #2: Client phat hien dung khi server ngat ket noi giua chung chua gui <<END>>
-   - [PASS] Loi #3: XuLyKetNoiClient tu dong dong khi client treo qua thoi gian cho (setSoTimeout)
-   - [PASS] Loi #4: Doc CSV khong bo sot dong 1 neu thieu header va ho tro gia tri ngoac kep
+=== CHAY BO KIEM THU TU DONG (CN01 - CN11) ===
+=== BẮT ĐẦU KIỂM THỬ TOÀN BỘ ĐỀ TÀI 2 (CN01 - CN11) ===
+--- Chạy CN01Test ---
+  [PASS] Tao SinhVien hop le va chuan hoa khoang trang
+  [PASS] SinhVien loi khi null, rong hoac chua ky tu cam
+  [PASS] HocPhan hop le va kiem tra so tin chi bien
+  [PASS] Diem hop le va tinh diem tong ket theo trong so 10-30-60
+  [PASS] Diem kiem tra bien am, lon hon 10, NaN va Infinity
+  [PASS] HocLuc xep loai chinh xac tai cac moc bien va switch expression
+  [PASS] KetQuaSinhVien, CanhBaoHocVu va ngoai le KhongTimThayException
+--- Chạy CN02Test ---
+  [PASS] Them SV, HocPhan, nhap diem moi va ghi de diem cung ky
+  [PASS] Bao loi khi nhap diem cho SV hoac HP khong ton tai va du lieu null
+  [PASS] Moi lop su dung mot ReentrantLock rieng biet
+  [PASS] Da luong nhap diem dong thoi cung lop va khac lop khong mat du lieu
+--- Chạy CN03Test ---
+  [PASS] Tinh GPA co trong so tin chi va xep loai HocLuc
+  [PASS] Nhom theo lop va tinh GPA trung binh bang groupingBy + averagingDouble
+  [PASS] Lay Top 3 moi lop xu ly lop du, lop thieu va dong diem
+  [PASS] Tinh GPA theo tung hoc ky sap xep tang dan
+--- Chạy CN04Test ---
+  [PASS] Sinh vien 0 ky hoac 1 ky duoi nguong -> Optional.empty()
+  [PASS] Hai ky lien tiep GPA duoi nguong -> tra ve Optional chua CanhBaoHocVu
+  [PASS] Ba ky xen ke (duoi - dat - duoi) khong canh bao
+  [PASS] Truyen nguong tuy chinh va kiem tra ngoai le khi SV khong ton tai hoac nguong sai
+--- Chạy CN05Test ---
+  [PASS] Luu du lieu ra tep roi nap lai vao kho moi khop 100% (bao gom tieng Viet UTF-8)
+  [PASS] Xuat bang diem CSV dung dinh dang, du cot GPA, XepLoai, CanhBao
+  [PASS] Nap du lieu khi tep chua ton tai va khi tep bi hong dinh dang
+--- Chạy CN06Test ---
+  [PASS] Luong nen tu dong tinh lai cache GPA va luu tep dinh ky
+  [PASS] Kiem tra tham so chu ky khong hop le va goi batDau/dung nhieu lan an toan
+--- Chạy CN07Test ---
+  [PASS] Lenh NHAP va XEM SV hoat dong dung, hien thi canh bao khi 2 ky duoi nguong
+  [PASS] Lenh TOP, XEM LOP, CSV, HELP va THOAT hoat dong chinh xac
+  [PASS] Xu ly bien: lenh rong, sai cu phap, diem chu, SV khong ton tai, CSV path traversal
+--- Chạy CN08Test ---
+  [PASS] Nhieu client TCP ket noi song song, gui NHAP/XEM/TOP/THOAT thanh cong
+[MayChu] Kết nối client: đóng kết nối đột ngột từ phía client
+  [PASS] Client ngat ket noi dot ngot khong lam anh huong server va client khac
+--- Chạy CN09Test ---
+  [PASS] MayKhachGiangVien gui lenh NHAP, bo qua dong trong, xem TOP va THOAT
+  [PASS] MayKhachGiangVien thong bao than thien khi khong ket noi duoc server
+--- Chạy CN10MoRongTest ---
+  [PASS] Thong ke so luong sinh vien theo tung bac HocLuc
+  [PASS] Lenh THEM SV, THEM HP (ho tro ten trong ngoac kep) va THONGKE qua BoXuLyLenh
+  [PASS] Xuat CSV rieng theo tung lop va lenh CSV LOP <maLop>
+  [Thong luong TCP] Clients=4 | TongReq=200 | ThoiGian=22 ms | 9090.9 req/s | Lost=0
+  [PASS] Do thong luong da luong qua TCP (4 client, 200 lenh NHAP, 0 mat du lieu)
+--- Chạy CN11SuaLoiTest ---
+  [PASS] Loi #1: Doi lop SV song song voi nhapDiem khong mat du lieu va khong deadlock
+  [PASS] Loi #2: Client phat hien dung khi server ngat ket noi giua chung chua gui <<END>>
+[MayChu] Đóng kết nối client do quá thời gian chờ không hoạt động.
+  [PASS] Loi #3: XuLyKetNoiClient tu dong dong khi client treo qua thoi gian cho (setSoTimeout)
+  [PASS] Loi #4: Doc CSV khong bo sot dong 1 neu thieu header va ho tro gia tri ngoac kep
+============================================================
+==> TOÀN BỘ DỰ ÁN (CN01 - CN11): 39/39 test đạt, 0 lỗi.
+[KET QUA] Tat ca kiem thu da dat!

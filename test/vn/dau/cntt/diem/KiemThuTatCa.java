@@ -1,7 +1,7 @@
 package vn.dau.cntt.diem;
 
 /**
- * Trình chạy toàn bộ bộ kiểm thử tự động từ CN01 đến CN09.
+ * Trình chạy toàn bộ bộ kiểm thử tự động từ CN01 đến CN11.
  */
 public final class KiemThuTatCa {
 
@@ -10,7 +10,7 @@ public final class KiemThuTatCa {
 
     public static void main(String[] args) {
         TestHelper.reset();
-        System.out.println("=== BẮT ĐẦU KIỂM THỬ TOÀN BỘ ĐỀ TÀI 2 (CN01 - CN09) ===");
+        System.out.println("=== BẮT ĐẦU KIỂM THỬ TOÀN BỘ ĐỀ TÀI 2 (CN01 - CN11) ===");
 
         CN01Test.chayTatCa();
         CN02Test.chayTatCa();

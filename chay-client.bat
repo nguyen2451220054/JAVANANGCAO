@@ -22,10 +22,17 @@ echo [LOI] Khong tim thay Java 21.
 exit /b 1
 
 :found_java
-if not exist dist\may-khach-giang-vien.jar (
+pushd "%~dp0" >nul
+if not exist "dist\may-khach-giang-vien.jar" (
     call "%~dp0donggoi.bat"
-    if errorlevel 1 exit /b 1
+    if errorlevel 1 (
+        popd >nul
+        exit /b 1
+    )
 )
 
 echo Khoi dong May khach Giang vien...
-"%JAVA_EXE%" -Dfile.encoding=UTF-8 -jar "%~dp0dist\may-khach-giang-vien.jar" %*
+"%JAVA_EXE%" -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar "dist\may-khach-giang-vien.jar" %*
+set "RUN_RC=%ERRORLEVEL%"
+popd >nul
+exit /b %RUN_RC%

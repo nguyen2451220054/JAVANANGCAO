@@ -67,7 +67,7 @@ public class BoXuLyLenh {
                 case "THEM" -> xuLyThem(tokens);
                 case "XEM" -> xuLyXem(tokens);
                 case "TOP" -> xuLyTop(tokens);
-                case "THONGKE" -> xuLyThongKe(tokens);
+                case "THONGKE", "STATS" -> xuLyThongKe(tokens);
                 case "CSV" -> xuLyCsv(tokens);
                 case "HELP" -> new KetQuaLenh(taoHuongDan(), false);
                 case "THOAT", "QUIT", "EXIT" -> new KetQuaLenh(List.of("OK|Đã đóng phiên làm việc. Tạm biệt!"), true);
@@ -243,12 +243,12 @@ public class BoXuLyLenh {
 
     private KetQuaLenh xuLyTop(String[] tokens) {
         if (tokens.length > 2) {
-            return loi("Cú pháp đúng: TOP hoặc TOP <maLop>");
+            return loi("Cú pháp đúng: TOP | TOP ALL | TOP <maLop>");
         }
         Map<String, Double> tbTheoLop = nghiepVu.tinhTrungBinhTheoLop();
         List<String> dong = new ArrayList<>();
 
-        if (tokens.length == 2) {
+        if (tokens.length == 2 && !"ALL".equalsIgnoreCase(tokens[1])) {
             String maLop = KiemTraDuLieu.chuanHoaChuoi(tokens[1], "Mã lớp");
             List<KetQuaSinhVien> topLop = nghiepVu.layTop3TheoLop(maLop);
             double tb = tbTheoLop.getOrDefault(maLop, 0.0);
@@ -362,7 +362,7 @@ public class BoXuLyLenh {
                 "  1. NHAP <maSV> <maHP> <hocKy> <diemCC> <diemGK> <diemCK>",
                 "  2. THEM SV <maSV> \"<hoTen>\" <maLop>  |  THEM HP <maHP> \"<tenHP>\" <soTinChi>",
                 "  3. XEM SV <maSV>  |  XEM LOP <maLop>  |  XEM ALL",
-                "  4. TOP  |  TOP <maLop>  |  THONGKE",
+                "  4. TOP [ALL|<maLop>]  |  THONGKE (STATS)",
                 "  5. CSV [tenTep.csv]  |  CSV LOP <maLop> [tenTep.csv]",
                 "  6. HELP  |  THOAT");
     }

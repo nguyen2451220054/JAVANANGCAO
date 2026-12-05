@@ -20,8 +20,8 @@ Xây dựng ứng dụng quản lý điểm theo mô hình **Client – Server q
    - `NHAP <maSV> <maHP> <hocKy> <diemCC> <diemGK> <diemCK>`: Nhập/cập nhật điểm thành phần (khóa đồng thời theo mã lớp).
    - `THEM SV <maSV> "<hoTen>" <maLop>` | `THEM HP <maHP> "<tenHP>" <soTinChi>`: Thêm/cập nhật sinh viên hoặc học phần mới ngay từ Client.
    - `XEM SV <maSV>` | `XEM LOP <maLop>` | `XEM ALL`: Xem bảng điểm chi tiết, GPA tích lũy, xếp loại và cảnh báo học vụ.
-   - `TOP` | `TOP <maLop>`: Nhóm theo lớp, tính GPA trung bình mỗi lớp (`groupingBy` + `averagingDouble`) và in **3 sinh viên đầu mỗi lớp**.
-   - `THONGKE`: Thống kê số lượng sinh viên theo từng bậc xếp loại (`groupingBy` + `counting`).
+   - `TOP` | `TOP ALL` | `TOP <maLop>`: Nhóm theo lớp, tính GPA trung bình mỗi lớp (`groupingBy` + `averagingDouble`) và in **3 sinh viên đầu mỗi lớp**.
+   - `THONGKE` | `STATS`: Thống kê số lượng sinh viên theo từng bậc xếp loại (`groupingBy` + `counting`).
    - `CSV [tenTep.csv]` | `CSV LOP <maLop> [tenTep.csv]`: Xuất bảng điểm toàn khoa hoặc từng lớp ra tệp CSV chuẩn UTF-8 trong `data/`.
    - `HELP` / `THOAT`: Xem hướng dẫn và đóng kết nối an toàn.
 3. **Luồng nền định kỳ (`TacVuNenService`)**: Định kỳ tính lại cache GPA toàn khoa và lưu dữ liệu xuống thư mục `data/`.
@@ -34,13 +34,14 @@ Xây dựng ứng dụng quản lý điểm theo mô hình **Client – Server q
 ```text
 detai2/
 ├── README.md
-├── kiemthu.bat                   # Biên dịch và chạy toàn bộ 34 ca kiểm thử
+├── kiemthu.bat                   # Biên dịch và chạy toàn bộ 39 ca kiểm thử (CN01 - CN11)
 ├── donggoi.bat                   # Biên dịch src/ và đóng gói 2 file .jar thực thi vào dist/
 ├── chay-server.bat               # Khởi động nhanh Máy chủ TCP (từ dist/may-chu-diem.jar)
 ├── chay-client.bat               # Khởi động nhanh Máy khách Console (từ dist/may-khach-giang-vien.jar)
 ├── data/                         # Dữ liệu mẫu & dữ liệu lưu trữ bền vững, CSV
 ├── dist/                         # Tệp .jar thực thi sau khi đóng gói
-├── docs/                         # Tài liệu phân tích, thiết kế, giải thích code, ôn tập, kết quả test
+├── docs/                         # Tài liệu phân tích, sơ đồ Mermaid (docs/so-do/), giải thích code, ôn tập
+├── report/                       # Mã nguồn báo cáo LaTeX (main.tex, refs.bib, logo-dau.png)
 ├── out/                          # Tệp .class khi chạy kiểm thử (src + test)
 ├── out-app/                      # Tệp .class ứng dụng chính để đóng gói .jar
 ├── src/
@@ -51,7 +52,7 @@ detai2/
 │       ├── mang/                 # MayChuDiem, XuLyKetNoiClient, BoXuLyLenh
 │       └── giaodien/             # MayKhachGiangVien (Console Client)
 └── test/
-    └── vn/dau/cntt/diem/         # Bộ kiểm thử tự động thuần Java 21 (CN01..CN10, KiemThuTatCa)
+    └── vn/dau/cntt/diem/         # Bộ kiểm thử tự động thuần Java 21 (CN01..CN11, KiemThuTatCa)
 ```
 
 ---
@@ -86,7 +87,7 @@ donggoi.bat
 
 ## 7. Cách kiểm thử
 
-Chạy toàn bộ 34 ca kiểm thử (`CN01` – `CN10`) bằng tệp batch ở thư mục gốc:
+Chạy toàn bộ 39 ca kiểm thử (`CN01` – `CN11`) bằng tệp batch ở thư mục gốc:
 
 ```cmd
 kiemthu.bat

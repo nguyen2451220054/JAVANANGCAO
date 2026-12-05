@@ -32,6 +32,7 @@ echo [LOI] Khong tim thay JDK 21.
 exit /b 1
 
 :found_jdk
+pushd "%~dp0" >nul
 if not exist out-app mkdir out-app
 if not exist dist mkdir dist
 if exist app_sources_tmp.txt del /q app_sources_tmp.txt
@@ -42,15 +43,23 @@ set "RC=%ERRORLEVEL%"
 if exist app_sources_tmp.txt del /q app_sources_tmp.txt
 if not "%RC%"=="0" (
     echo [LOI] Bien dich src that bai.
+    popd >nul
     exit /b %RC%
 )
 
 "%JAR_EXE%" --create --file dist\may-chu-diem.jar --main-class vn.dau.cntt.diem.mang.MayChuDiem -C out-app .
-if errorlevel 1 exit /b 1
+if errorlevel 1 (
+    popd >nul
+    exit /b 1
+)
 
 "%JAR_EXE%" --create --file dist\may-khach-giang-vien.jar --main-class vn.dau.cntt.diem.giaodien.MayKhachGiangVien -C out-app .
-if errorlevel 1 exit /b 1
+if errorlevel 1 (
+    popd >nul
+    exit /b 1
+)
 
+popd >nul
 echo Da dong goi thanh cong:
 echo   - dist\may-chu-diem.jar
 echo   - dist\may-khach-giang-vien.jar
