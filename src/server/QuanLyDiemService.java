@@ -333,7 +333,28 @@ public class QuanLyDiemService {
     }
 
     /**
-     * Computes average GPA per class using groupingBy and averagingDouble.
+     * Adds a new student or updates an existing student's metadata under per-class lock.
+     */
+    public String themSinhVien(String maSV, String hoTen, String maLop) throws DiemKhongHopLeException {
+        if (maSV == null || maSV.isBlank() || hoTen == null || hoTen.isBlank() || maLop == null || maLop.isBlank()) {
+            throw new DiemKhongHopLeException("Ma sinh vien, ho ten va ma lop khong duoc de trong.");
+        }
+        SinhVien sv = new SinhVien(maSV, hoTen, maLop);
+        ReentrantLock lock = classLocks.computeIfAbsent(sv.maLop(), k -> new ReentrantLock());
+        lock.lock();
+        try {
+            danhSachSV.put(sv.maSV(), sv);
+            bangDiem.putIfAbsent(sv.maSV(), new CopyOnWriteArrayList<>());
+            gpaCache.putIfAbsent(sv.maSV(), 0.0);
+            return String.format("OK: Da them/cap nhat sinh vien %s - %s (Lop %s)",
+                    sv.maSV(), sv.hoTen(), sv.maLop());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Computes average GPA per class and standing counts using groupingBy, averagingDouble, and counting.
      */
     public String thongKeKhoa() {
         Map<String, Double> avgByClass = danhSachSV.values().stream()
@@ -342,12 +363,23 @@ public class QuanLyDiemService {
                         TreeMap::new,
                         Collectors.averagingDouble(sv -> tinhGPA(sv.maSV()))));
 
+        Map<XepLoai, Long> countByStanding = danhSachSV.values().stream()
+                .collect(Collectors.groupingBy(
+                        sv -> XepLoai.fromGPA(tinhGPA(sv.maSV())),
+                        () -> new EnumMap<>(XepLoai.class),
+                        Collectors.counting()));
+
         long totalGrades = bangDiem.values().stream().mapToLong(List::size).sum();
         StringBuilder sb = new StringBuilder();
         sb.append(String.format("Tong sinh vien: %d | Tong luot nhap diem: %d | Thao tac ghi: %d",
                 danhSachSV.size(), totalGrades, totalWriteOps.get()));
         avgByClass.forEach((lop, avg) ->
                 sb.append(String.format(Locale.US, "\n  - Lop %s: GPA trung binh = %.2f", lop, avg)));
+        sb.append("\nPhan bo xep loai:");
+        for (XepLoai xl : XepLoai.values()) {
+            sb.append(String.format("\n  - %s: %d sinh vien",
+                    xl.getLabel(), countByStanding.getOrDefault(xl, 0L)));
+        }
         return sb.toString();
     }
 

@@ -10,6 +10,8 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -138,7 +140,7 @@ public class QuanLyDiemServer {
                  PrintWriter out = new PrintWriter(
                          new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8), true)) {
 
-                out.println("Ket noi thanh cong. Lenh: NHAP <maLop> <maSV> <maHP> <cc> <gk> <ck> <hocKy> | XEM <maSV> | TOP [maLop|ALL] | STATS | HELP");
+                out.println("Ket noi thanh cong. Lenh: NHAP <maLop> <maSV> <maHP> <cc> <gk> <ck> <hocKy> | THEM SV <maSV> \"<hoTen>\" <maLop> | XEM <maSV> | TOP [maLop|ALL] | STATS | CSV | HELP");
 
                 String line;
                 while ((line = in.readLine()) != null) {
@@ -156,12 +158,26 @@ public class QuanLyDiemServer {
         }
 
         private String processCommand(String line) {
-            String[] parts = line.split("\\s+");
+            String[] parts;
+            try {
+                parts = tokenizeCommand(line);
+            } catch (DiemKhongHopLeException e) {
+                return "LOI_CU_PHAP: " + e.getMessage();
+            }
+            if (parts.length == 0) {
+                return "Loi cu phap: Lenh rong.";
+            }
             String cmd = parts[0].toUpperCase();
 
             try {
                 return switch (cmd) {
                     case "NHAP" -> handleNhap(parts);
+                    case "THEM" -> {
+                        if (parts.length == 5 && parts[1].equalsIgnoreCase("SV")) {
+                            yield service.themSinhVien(parts[2], parts[3], parts[4]);
+                        }
+                        yield "Loi cu phap. Dung: THEM SV <maSV> \"<hoTen>\" <maLop>";
+                    }
                     case "XEM" -> {
                         if (parts.length != 2) {
                             yield "Loi cu phap. Dung: XEM <maSV>";
@@ -177,13 +193,19 @@ public class QuanLyDiemServer {
                         }
                         yield "Loi cu phap. Dung: TOP [maLop|ALL]";
                     }
-                    case "STATS" -> service.thongKeKhoa();
+                    case "STATS", "THONGKE" -> service.thongKeKhoa();
+                    case "CSV" -> {
+                        service.tinhLaiGpaVaLuuCSV();
+                        yield "OK: Da tinh lai GPA va xuat bang diem ra bangdiem.csv.";
+                    }
                     case "HELP" -> "Lenh ho tro:\n"
                             + "  NHAP <maLop> <maSV> <maHP> <cc> <gk> <ck> <hocKy>\n"
                             + "  NHAP <maLop> <maSV> <maHP> <diemTK> <hocKy>\n"
+                            + "  THEM SV <maSV> \"<hoTen>\" <maLop>\n"
                             + "  XEM <maSV>\n"
                             + "  TOP [maLop|ALL]\n"
-                            + "  STATS";
+                            + "  STATS | THONGKE\n"
+                            + "  CSV";
                     default -> "Lenh khong duoc ho tro: " + cmd + " (go HELP de xem huong dan)";
                 };
             } catch (DiemKhongHopLeException e) {
@@ -193,6 +215,35 @@ public class QuanLyDiemServer {
             } catch (Exception e) {
                 return "LOI_HE_THONG: " + e.getMessage();
             }
+        }
+
+        /**
+         * Splits command line by whitespace while preserving double-quoted arguments.
+         */
+        private static String[] tokenizeCommand(String line) throws DiemKhongHopLeException {
+            List<String> tokens = new ArrayList<>();
+            StringBuilder current = new StringBuilder();
+            boolean inQuotes = false;
+            for (int i = 0; i < line.length(); i++) {
+                char c = line.charAt(i);
+                if (c == '"') {
+                    inQuotes = !inQuotes;
+                } else if (Character.isWhitespace(c) && !inQuotes) {
+                    if (current.length() > 0) {
+                        tokens.add(current.toString());
+                        current.setLength(0);
+                    }
+                } else {
+                    current.append(c);
+                }
+            }
+            if (inQuotes) {
+                throw new DiemKhongHopLeException("Thieu dau ngoac kep dong trong lenh.");
+            }
+            if (current.length() > 0) {
+                tokens.add(current.toString());
+            }
+            return tokens.toArray(new String[0]);
         }
 
         private String handleNhap(String[] parts) throws DiemKhongHopLeException {

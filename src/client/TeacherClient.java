@@ -35,7 +35,7 @@ public class TeacherClient {
             System.out.println("May chu: " + in.readLine());
 
             while (true) {
-                System.out.print("\nNhap lenh (NHAP / XEM / TOP / STATS / HELP / EXIT): ");
+                System.out.print("\nNhap lenh (NHAP / THEM / XEM / TOP / STATS / CSV / HELP / EXIT): ");
                 if (!scanner.hasNextLine()) {
                     break;
                 }

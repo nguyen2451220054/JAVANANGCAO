@@ -126,7 +126,13 @@ public class HeThongDiemTest {
             assertTrue(resp4.contains("TOP 3 Lop L01") && resp4.contains("TOP 3 Lop L03"), "TOP ALL works");
 
             String resp5 = sendCommand(in, out, "STATS");
-            assertTrue(resp5.contains("Lop L01"), "STATS includes class averages");
+            assertTrue(resp5.contains("Lop L01") && resp5.contains("Phan bo xep loai"), "STATS includes class averages and standing distribution");
+
+            String resp6 = sendCommand(in, out, "THEM SV SV99 \"Pham Tran Thao Nguyen\" L01");
+            assertTrue(resp6.startsWith("OK:"), "THEM SV adds student with quoted full name: " + resp6);
+
+            String resp7 = sendCommand(in, out, "CSV");
+            assertTrue(resp7.startsWith("OK:"), "CSV command exports immediately: " + resp7);
         } finally {
             server.stop();
         }

@@ -68,13 +68,13 @@
 \newcommand{\MaHocPhan}{Học phần AJP201 · Đề tài Đ02 · Nhóm 01}
 \newcommand{\TenDeTai}{HỆ THỐNG QUẢN LÝ ĐIỂM SINH VIÊN MỘT KHOA QUA MẠNG TCP ĐA LUỒNG}
 \newcommand{\NhomThucHien}{Nhóm 01}
-\newcommand{\ThanhVienMot}{Nguyễn Văn A (MSSV: 22xxxx)}
-\newcommand{\ThanhVienHai}{Trần Thị B (MSSV: 22xxxx)}
-\newcommand{\LopHoc}{CNTT 23A}
+\newcommand{\ThanhVienMot}{Phạm Trần Thảo Nguyên (MSSV: 2451220054)}
+\newcommand{\ThanhVienHai}{Phan Trí Đức (MSSV: 2451220023)}
+\newcommand{\LopHoc}{24CT1}
 \newcommand{\NganhHoc}{Công nghệ thông tin}
 \newcommand{\GiangVienHD}{TS. Đỗ Phúc Hảo}
 \newcommand{\NamHoc}{2025--2026}
-\newcommand{\DiaChiGit}{https://github.com/nhom01/AJP201\_Nhom01\_De02}
+\newcommand{\DiaChiGit}{https://github.com/nguyen2451220054/JAVANANGCAO}
 
 % --- Captions ---
 \captionsetup[table]{
@@ -248,15 +248,15 @@
 {\color{dauGold}\rule{5.5cm}{1.4pt}}\par
 \vspace{0.9cm}
 
-% Show logo image if provided in hinh/logo-dau.png, otherwise draw clean TikZ emblem
+% Official DAU logo (extracted to report/hinh/logo-dau.png)
 \IfFileExists{hinh/logo-dau.png}{
   \includegraphics[height=2.4cm]{hinh/logo-dau.png}\par
 }{
-  \begin{tikzpicture}[scale=0.9]
-    \draw[dauRed, line width=1.4pt] (0,1.2) -- (1.2,0) -- (0,-1.2) -- (-1.2,0) -- cycle;
-    \draw[dauRed, line width=0.8pt] (0,0.95) -- (0.95,0) -- (0,-0.95) -- (-0.95,0) -- cycle;
-    \node[dauRed, font=\bfseries\large] at (0,0) {DAU};
-  \end{tikzpicture}\par
+  \IfFileExists{logo-dau.png}{
+    \includegraphics[height=2.4cm]{logo-dau.png}\par
+  }{
+    \fbox{\small\color{dauRed}Vui lòng tải lên tệp \texttt{hinh/logo-dau.png}}\par
+  }
 }
 
 \vspace{1.0cm}
@@ -310,7 +310,7 @@ Nhóm cũng xin cảm ơn quý thầy cô Khoa Công nghệ Thông tin, Trườn
 \frontchapter{Tóm tắt}
 Trong công tác quản lý đào tạo ở bậc đại học, nhiều giảng viên thường xuyên phải nhập và tra cứu điểm thành phần của sinh viên cho các lớp học phần khác nhau tại cùng một thời điểm. Nếu hệ thống xử lý thiếu cơ chế đồng bộ, dữ liệu điểm rất dễ bị ghi đè hoặc sai lệch khi truy cập đồng thời. Đề tài \textbf{Đ02} giải quyết bài toán này bằng cách xây dựng một ứng dụng mạng Client--Server trên giao thức TCP bằng Java thuần (JDK 17 trở lên, sử dụng JDK 27 để biên dịch và kiểm thử), cho phép nhiều máy khách \texttt{TeacherClient} gửi lệnh \texttt{NHAP}, \texttt{XEM}, \texttt{TOP} và \texttt{STATS} đồng thời tới máy chủ \texttt{QuanLyDiemServer}.
 
-Ở phía máy chủ, dữ liệu điểm được bảo vệ bằng khóa độc quyền theo từng lớp (\texttt{ConcurrentHashMap<String, ReentrantLock>}) kết hợp cấu trúc bất biến (\texttt{record SinhVien}, \texttt{record Diem}), luồng nền định kỳ (\texttt{ScheduledExecutorService}) tự động tính lại GPA và xuất bảng điểm CSV, cùng các truy vấn thống kê bằng Java Streams (\texttt{groupingBy}, \texttt{averagingDouble}) và cảnh báo học vụ trả về \texttt{Optional}. Kết quả kiểm thử tự động trên 1 đến 8 máy khách TCP chạy song song cho thấy hệ thống đạt thông lượng tối đa \textbf{12.903,2 yêu cầu/giây} ở cấu hình 4 máy khách và đảm bảo \textbf{0 bản ghi bị mất} trong mọi kịch bản tranh chấp.
+Ở phía máy chủ, dữ liệu điểm được bảo vệ bằng khóa độc quyền theo từng lớp (\texttt{ConcurrentHashMap<String, ReentrantLock>}) kết hợp cấu trúc bất biến (\texttt{record SinhVien}, \texttt{record Diem}), luồng nền định kỳ (\texttt{ScheduledExecutorService}) tự động tính lại GPA và xuất bảng điểm CSV, cùng các truy vấn thống kê bằng Java Streams (\texttt{groupingBy}, \texttt{averagingDouble}) và cảnh báo học vụ trả về \texttt{Optional}. Kết quả kiểm thử tự động trên 1 đến 8 máy khách TCP chạy song song cho thấy hệ thống đạt thông lượng tối đa \textbf{8.510,6 yêu cầu/giây} ở cấu hình 4 máy khách và đảm bảo \textbf{0 bản ghi bị mất} trong mọi kịch bản tranh chấp.
 
 \vspace{6pt}
 \textbf{Từ khoá:} Java nâng cao, TCP Socket đa luồng, ReentrantLock theo lớp, ScheduledExecutorService, Java Streams, quản lý điểm.
@@ -485,9 +485,11 @@ Giao tiếp giữa \texttt{TeacherClient} và \texttt{QuanLyDiemServer} sử d�
 \midrule
 \texttt{NHAP} & \texttt{NHAP <lop> <sv> <hp> <cc> <gk> <ck> <ky>} & Xác nhận \texttt{OK: ...} kèm điểm tổng kết và GPA mới, hoặc \texttt{LOI\_NGHIEP\_VU} nếu sai lớp/điểm. \\
 \texttt{NHAP} (rút gọn) & \texttt{NHAP <lop> <sv> <hp> <diem> <ky>} & Gán đồng nhất \texttt{cc=gk=ck=diem} và trả kết quả tương tự lệnh chuẩn. \\
+\texttt{THEM SV} & \texttt{THEM SV <maSV> "<hoTen>" <maLop>} & Thêm hoặc cập nhật thông tin sinh viên vào lớp dưới khoá \texttt{ReentrantLock}. \\
 \texttt{XEM} & \texttt{XEM <maSV>} & Thông tin sinh viên, GPA, \texttt{XepLoai}, cảnh báo học vụ (\texttt{Optional}) và bảng điểm chi tiết. \\
 \texttt{TOP} & \texttt{TOP <maLop>} hoặc \texttt{TOP ALL} & Top 3 sinh viên có GPA cao nhất của lớp chỉ định, hoặc nhóm theo toàn bộ các lớp. \\
-\texttt{STATS} & \texttt{STATS} & Tổng số sinh viên, số lượt nhập điểm và GPA trung bình từng lớp. \\
+\texttt{STATS / THONGKE} & \texttt{STATS} hoặc \texttt{THONGKE} & Tổng số sinh viên, GPA trung bình từng lớp và phân bố xếp loại toàn khoa. \\
+\texttt{CSV} & \texttt{CSV} & Tính lại GPA toàn khoa và xuất ngay bảng điểm ra \texttt{bangdiem.csv}. \\
 \texttt{HELP / EXIT} & \texttt{HELP} hoặc \texttt{EXIT} & Hiển thị hướng dẫn lệnh; \texttt{EXIT} đóng kết nối ở phía máy khách. \\
 \bottomrule
 \end{tabularx}
@@ -663,7 +665,7 @@ Nhóm xây dựng bộ kiểm thử tự động \texttt{tests.HeThongDiemTest} 
 TC01 & Tính điểm \& Xếp loại & \texttt{Diem(9.0, 8.0, 9.0)} $\rightarrow 8{,}70$; kiểm tra biên \texttt{4.99->YEU}, \texttt{5.00->TRUNG\_BINH}, \texttt{7.99->KHA}, \texttt{8.00->GIOI}. & Đạt \\
 TC02 & Ngoại lệ tự định nghĩa & Nhập điểm $-1$ hoặc $> 10$, hoặc nhập sai lớp (\texttt{L02} cho \texttt{SV01}) $\rightarrow$ ném \texttt{DiemKhongHopLeException}. & Đạt \\
 TC03 & Cảnh báo \texttt{Optional} & \texttt{SV04} có 2 kỳ liên tiếp (\texttt{2025-1}, \texttt{2025-2}) dưới $4{,}0 \rightarrow$ trả về cảnh báo; \texttt{SV01} $\rightarrow$ \texttt{Optional.empty()}. & Đạt \\
-TC04 & Giao thức TCP đầu--cuối & Gửi \texttt{NHAP}, \texttt{XEM}, \texttt{TOP ALL}, \texttt{STATS} qua \texttt{Socket}; kiểm tra tệp \texttt{bangdiem.csv} được tạo. & Đạt \\
+TC04 & Giao thức TCP đầu--cuối & Gửi \texttt{NHAP}, \texttt{THEM SV}, \texttt{XEM}, \texttt{TOP ALL}, \texttt{STATS}, \texttt{CSV} qua \texttt{Socket}; kiểm tra \texttt{bangdiem.csv}. & Đạt \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -680,10 +682,10 @@ TC04 & Giao thức TCP đầu--cuối & Gửi \texttt{NHAP}, \texttt{XEM}, \text
 \toprule
 \textbf{\color{dauRed}Số Client TCP} & \textbf{\color{dauRed}Tổng lệnh \texttt{NHAP}} & \textbf{\color{dauRed}Thời gian (ms)} & \textbf{\color{dauRed}Thông lượng (req/s)} & \textbf{\color{dauRed}Số bản ghi bị mất} \\
 \midrule
-1 & 100 & 52 & 1.923,1 & 0 \\
-2 & 200 & 61 & 3.278,7 & 0 \\
-4 & 400 & 31 & 12.903,2 & 0 \\
-8 & 800 & 302 & 2.649,0 & 0 \\
+1 & 100 & 36 & 2.777,8 & 0 \\
+2 & 200 & 42 & 4.761,9 & 0 \\
+4 & 400 & 47 & 8.510,6 & 0 \\
+8 & 800 & 108 & 7.407,4 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -691,7 +693,7 @@ TC04 & Giao thức TCP đầu--cuối & Gửi \texttt{NHAP}, \texttt{XEM}, \text
 \textbf{Nhận xét kết quả đo:}
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
   \item \textbf{Tính đúng đắn tuyệt đối:} Ở cả 4 mức tải, tổng số điểm ghi nhận được trong \texttt{bangDiem} khớp chính xác 100\% với số lệnh thành công (\textbf{0 bản ghi bị mất}), chứng tỏ cơ chế \texttt{ReentrantLock} theo lớp và \texttt{CopyOnWriteArrayList} loại bỏ hoàn toàn race condition.
-  \item \textbf{Hành vi thông lượng:} Khi tăng từ 1 lên 4 máy khách, các yêu cầu phân bố qua cả 3 lớp nên chạy song song không nghẽn khoá, kết hợp tối ưu JIT của JVM giúp thông lượng đạt đỉnh \textbf{12.903,2 req/s}. Ở mức 8 máy khách, nhiều luồng bắt đầu tranh chấp trên cùng một lớp và chi phí đồng bộ/chuyển ngữ cảnh tăng lên, khiến thời gian hoàn tất tăng lên 302 ms (thông lượng 2.649,0 req/s) nhưng hệ thống vẫn phản hồi ổn định.
+  \item \textbf{Hành vi thông lượng:} Khi tăng từ 1 lên 4 máy khách, các yêu cầu phân bố qua cả 3 lớp nên chạy song song không nghẽn khoá, giúp thông lượng tăng dần từ 2.777,8 lên đỉnh \textbf{8.510,6 req/s}. Ở mức 8 máy khách, nhiều luồng bắt đầu tranh chấp trên cùng một lớp và chi phí đồng bộ/chuyển ngữ cảnh tăng lên, khiến thời gian hoàn tất là 108 ms (thông lượng 7.407,4 req/s) nhưng hệ thống vẫn phản hồi ổn định.
 \end{itemize}
 
 % ----------------------------------------------------------------------------
@@ -762,7 +764,7 @@ Chương này tổng kết những điểm còn giới hạn trong phiên bản 
 \section{Hạn chế hiện tại}
 Mặc dù hệ thống đã đáp ứng đầy đủ các yêu cầu bắt buộc và phần mở rộng của đề tài Đ02, vẫn còn một số hạn chế:
 \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Lưu trữ và thêm mới sinh viên:} Danh sách sinh viên ban đầu được khởi tạo cố định trong mã nguồn; khi có thêm sinh viên mới hoặc mở lớp học phần mới vẫn cần bổ sung lệnh quản trị tương ứng.
+  \item \textbf{Lưu trữ danh sách học phần:} Hệ thống đã hỗ trợ thêm mới sinh viên qua lệnh \texttt{THEM SV}, nhưng chưa có tệp danh mục học phần riêng kèm số tín chỉ để tính GPA có trọng số theo tín chỉ.
   \item \textbf{Cập nhật/sửa điểm:} Lệnh \texttt{NHAP} hiện bổ sung lượt điểm mới vào danh sách; nếu giảng viên nhập nhầm điểm một học phần đã tồn tại trong cùng học kỳ thì chưa có lệnh \texttt{SUA} riêng để ghi đè có kiểm soát.
   \item \textbf{Xác thực và bảo mật:} Giao tiếp TCP hiện truyền văn bản thuần không mã hoá TLS và chưa có bước đăng nhập phân quyền giảng viên theo lớp phụ trách.
 \end{enumerate}
