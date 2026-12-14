@@ -1,32 +1,16 @@
-% !TEX program = xelatex
-% Compatible with both Overleaf XeLaTeX (recommended) and pdfLaTeX
+% !TEX program = pdflatex
+% Bien dich bang pdfLaTeX tren Overleaf
 \documentclass[11pt,a4paper]{report}
 
-% --- Engine & Vietnamese Encoding ---
-\usepackage{iftex}
-\ifPDFTeX
-  \usepackage[utf8]{inputenc}
-  \usepackage[T5]{fontenc}
-  \usepackage[vietnamese]{babel}
-  \usepackage{helvet}
-  \renewcommand{\familydefault}{\sfdefault}
-\else
-  \usepackage{fontspec}
-  \usepackage[vietnamese]{babel}
-  \IfFontExistsTF{Fira Sans}{
-    \setsansfont{Fira Sans}
-    \setmainfont{Fira Sans}
-  }{
-    \setsansfont{DejaVu Sans}
-    \setmainfont{DejaVu Sans}
-  }
-  \IfFontExistsTF{DejaVu Sans Mono}{
-    \setmonofont{DejaVu Sans Mono}[Scale=0.88]
-  }{}
-\fi
+% --- Engine & Vietnamese Encoding (pdfLaTeX) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese,shorthands=off]{babel}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
 
 % --- Page Layout & Geometry ---
-\usepackage[top=2.2cm, bottom=2.2cm, left=2.4cm, right=2.1cm, headheight=16pt]{geometry}
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.4cm, right=2.1cm, headheight=26pt]{geometry}
 \usepackage{setspace}
 \setstretch{1.2}
 \setlength{\parskip}{5pt}
@@ -47,8 +31,11 @@
 % --- Essential Packages ---
 \usepackage{amsmath, amssymb}
 \usepackage{graphicx}
+\graphicspath{{./}{images/demo/nhomA/}{images/demo/nhomB/}{images/demo/nhomC/}}
+\usepackage{float}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{longtable}
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
@@ -61,7 +48,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 
-% --- Report Metadata (Edit your group details here) ---
+% --- Report Metadata ---
 \newcommand{\TenTruong}{TRƯỜNG ĐẠI HỌC KIẾN TRÚC ĐÀ NẴNG}
 \newcommand{\TenKhoa}{KHOA CÔNG NGHỆ THÔNG TIN}
 \newcommand{\TenHocPhan}{BÁO CÁO KẾT THÚC HỌC PHẦN LẬP TRÌNH JAVA NÂNG CAO}
@@ -75,6 +62,9 @@
 \newcommand{\GiangVienHD}{TS. Đỗ Phúc Hảo}
 \newcommand{\NamHoc}{2025--2026}
 \newcommand{\DiaChiGit}{https://github.com/nguyen2451220054/JAVANANGCAO}
+
+% --- Vietnamese string helper inside lstlisting for pdfLaTeX ---
+\newcommand{\vnstr}[1]{\textcolor{dauGreenBar}{#1}}
 
 % --- Captions ---
 \captionsetup[table]{
@@ -189,7 +179,7 @@
   before upper={\textbf{\color{dauRed}LƯU Ý}\par\vspace{2pt}}
 }
 
-% --- Listings Configuration for Java ---
+% --- Listings Configuration for Java (pdfLaTeX safe) ---
 \lstdefinestyle{javaStyle}{
   language=Java,
   basicstyle=\ttfamily\footnotesize,
@@ -204,27 +194,63 @@
   framerule=1.5pt,
   rulecolor=\color{dauGold},
   breaklines=true,
+  columns=flexible,
+  keepspaces=true,
   showstringspaces=false,
   tabsize=4,
   xleftmargin=12pt,
   aboveskip=6pt,
-  belowskip=6pt
+  belowskip=6pt,
+  escapeinside={(*@}{@*)}
 }
 \lstset{style=javaStyle}
 
-% --- Helper for Unnumbered Front/Back Chapters ---
+% --- Helper for Unnumbered Front Chapters ---
 \newcommand{\frontchapter}[1]{%
   \clearpage
   \thispagestyle{plain}
   {\fontsize{20}{24}\selectfont\bfseries\color{dauRed}#1\par}
   \vspace{4pt}{\color{dauGold}\rule{\textwidth}{1.8pt}}\vspace{10pt}
   \addcontentsline{toc}{chapter}{#1}
+  \markboth{\MakeUppercase{#1}}{}
+}
+
+% --- Helper for Appendix Chapters (distinct from numbered main chapters) ---
+\newcommand{\appchapter}[1]{%
+  \clearpage
+  \refstepcounter{chapter}
+  \thispagestyle{plain}
+  {\hfill\fontsize{26}{30}\selectfont\bfseries\color{dauGold}Phụ lục \Alph{chapter}\par}
+  \vspace{-4pt}
+  {\fontsize{18}{22}\selectfont\bfseries\color{dauRed}#1\par}
+  \vspace{4pt}{\color{dauGold}\rule{\textwidth}{1.8pt}}\vspace{10pt}
+  \addcontentsline{toc}{chapter}{Phụ lục \Alph{chapter}. #1}
+  \markboth{PHỤ LỤC \Alph{chapter}. \MakeUppercase{#1}}{}
+}
+
+% --- Helper for Real Screenshot (supports nested images/demo/... or flat Overleaf upload) ---
+\newcommand{\khunghinhdemo}[4]{%
+  \IfFileExists{#1}{%
+    \includegraphics[width=0.94\textwidth]{#1}%
+  }{%
+    \IfFileExists{#2}{%
+      \includegraphics[width=0.94\textwidth]{#2}%
+    }{%
+      \begin{tcolorbox}[colback=dauGrayBg, colframe=dauNavy, boxrule=0.8pt, arc=3pt, width=0.95\textwidth]
+        \centering\vspace{12pt}
+        {\small\bfseries\color{dauRed}[Chưa có tệp ảnh chụp thật: \texttt{#1}]}\\[4pt]
+        {\footnotesize\color{dauTextGray}#3}\\[4pt]
+        {\scriptsize\color{dauNavy}Hướng dẫn: #4}
+        \vspace{12pt}
+      \end{tcolorbox}%
+    }%
+  }%
 }
 
 \begin{document}
 
 % ============================================================================
-% COVER PAGE
+% 1. TRANG BÌA
 % ============================================================================
 \begin{titlepage}
 \thispagestyle{empty}
@@ -248,14 +274,17 @@
 {\color{dauGold}\rule{5.5cm}{1.4pt}}\par
 \vspace{0.9cm}
 
-% Official DAU logo (extracted to report/hinh/logo-dau.png)
 \IfFileExists{hinh/logo-dau.png}{
   \includegraphics[height=2.4cm]{hinh/logo-dau.png}\par
 }{
   \IfFileExists{logo-dau.png}{
     \includegraphics[height=2.4cm]{logo-dau.png}\par
   }{
-    \fbox{\small\color{dauRed}Vui lòng tải lên tệp \texttt{hinh/logo-dau.png}}\par
+    \IfFileExists{logoDAU.png}{
+      \includegraphics[height=2.4cm]{logoDAU.png}\par
+    }{
+      \fbox{\small\color{dauRed}Vui lòng tải lên tệp \texttt{hinh/logo-dau.png}}\par
+    }
   }
 }
 
@@ -271,12 +300,12 @@
 \begin{flushleft}
 \hspace{1.2cm}
 \begin{tabular}{@{}l@{\hspace{1.2em}}c@{\hspace{1.0em}}l@{}}
-\textbf{\color{dauNavy}Nhóm thực hiện}    & : & \textbf{\NhomThucHien} \\[4pt]
-\textbf{\color{dauNavy}Sinh viên 1}        & : & \textbf{\ThanhVienMot} \\[4pt]
-\textbf{\color{dauNavy}Sinh viên 2}        & : & \textbf{\ThanhVienHai} \\[4pt]
-\textbf{\color{dauNavy}Lớp / Ngành}        & : & \textbf{\LopHoc\ -- \NganhHoc} \\[4pt]
+\textbf{\color{dauNavy}Nhóm thực hiện}      & : & \textbf{\NhomThucHien} \\[4pt]
+\textbf{\color{dauNavy}Sinh viên 1}          & : & \textbf{\ThanhVienMot} \\[4pt]
+\textbf{\color{dauNavy}Sinh viên 2}          & : & \textbf{\ThanhVienHai} \\[4pt]
+\textbf{\color{dauNavy}Lớp / Ngành}          & : & \textbf{\LopHoc\ -- \NganhHoc} \\[4pt]
 \textbf{\color{dauNavy}Giảng viên hướng dẫn} & : & \textbf{\GiangVienHD} \\[4pt]
-\textbf{\color{dauNavy}Năm học}            & : & \textbf{\NamHoc}
+\textbf{\color{dauNavy}Năm học}              & : & \textbf{\NamHoc}
 \end{tabular}
 \end{flushleft}
 
@@ -286,40 +315,59 @@
 \end{titlepage}
 
 % ============================================================================
-% FRONT MATTER
+% 2. PHẦN MỞ ĐẦU (FRONT MATTER)
 % ============================================================================
 \pagenumbering{roman}
 
-\frontchapter{Lời cam đoan}
-Nhóm thực hiện xin cam đoan báo cáo và sản phẩm mã nguồn của đề tài \textbf{Đ02 -- Quản lý điểm sinh viên một khoa} là công trình do chính nhóm tự thiết kế, cài đặt và kiểm thử dưới sự hướng dẫn của \textbf{\GiangVienHD}. Các kết quả chạy thử, số đo thông lượng đa luồng và nhật ký đầu ra trình bày trong báo cáo đều được trích xuất trực tiếp từ quá trình thực thi thực tế trên máy tính của nhóm.
-
-Mọi tài liệu tham khảo, quy ước ngôn ngữ và chuẩn thư viện Java đều được trích dẫn đầy đủ trong mục Tài liệu tham khảo. Những phần có sử dụng công cụ trí tuệ nhân tạo hỗ trợ đều đã được khai báo minh bạch tại Chương 5. Nếu phát hiện bất kỳ sự gian lận nào, nhóm xin chịu hoàn toàn trách nhiệm trước Khoa và Nhà trường.
-
-\vspace{1.2cm}
-\begin{flushright}
-\textit{Đà Nẵng, ngày \dots\ tháng \dots\ năm 2026}\\
-\textit{Đại diện nhóm thực hiện}\\[1.2cm]
-\textbf{\NhomThucHien}
-\end{flushright}
-
 \frontchapter{Lời cảm ơn}
-Nhóm xin gửi lời cảm ơn chân thành đến \textbf{\GiangVienHD}, giảng viên phụ trách học phần Lập trình Java nâng cao (AJP201), đã tận tình truyền đạt kiến thức nền tảng về lập trình hướng đối tượng hiện đại, Java Streams, xử lý đồng thời và lập trình mạng TCP Socket, cũng như góp ý định hướng rõ ràng trong suốt quá trình nhóm thực hiện đề tài Đ02.
+Nhóm thực hiện xin gửi lời cảm ơn chân thành đến \textbf{\GiangVienHD}, giảng viên phụ trách học phần Lập trình Java nâng cao (AJP201), đã tận tình truyền đạt kiến thức nền tảng về lập trình hướng đối tượng hiện đại, Java Collections, Java Streams, xử lý đồng thời và lập trình mạng TCP Socket, đồng thời định hướng rõ ràng các yêu cầu kỹ thuật để nhóm hoàn thiện đề tài \textbf{Đ02 -- Quản lý điểm sinh viên một khoa}.
 
-Nhóm cũng xin cảm ơn quý thầy cô Khoa Công nghệ Thông tin, Trường Đại học Kiến trúc Đà Nẵng đã tạo điều kiện học tập thuận lợi để nhóm hoàn thành báo cáo đúng tiến độ.
+Nhóm cũng xin cảm ơn quý thầy cô Khoa Công nghệ Thông tin, Trường Đại học Kiến trúc Đà Nẵng đã tạo điều kiện học tập và thực hành thuận lợi trong suốt học kỳ.
+
+\frontchapter{Lời cam đoan}
+Nhóm thực hiện xin cam đoan toàn bộ mã nguồn, kết quả kiểm thử và nội dung kỹ thuật trình bày trong báo cáo đề tài \textbf{Đ02 -- Quản lý điểm sinh viên một khoa} đều được đối chiếu trực tiếp từ mã nguồn Java 21 thực tế của dự án và các lần chạy kiểm chứng trên máy tính của nhóm. Những phần không tự thực hiện được trong môi trường dòng lệnh tự động (như ảnh chụp màn hình đồ họa cửa sổ terminal của người dùng) đều được giữ khung trống minh bạch thay vì tạo ảnh giả, và phần sử dụng công cụ AI hỗ trợ được khai báo đầy đủ tại Chương 5.
 
 \frontchapter{Tóm tắt}
-Trong công tác quản lý đào tạo ở bậc đại học, nhiều giảng viên thường xuyên phải nhập và tra cứu điểm thành phần của sinh viên cho các lớp học phần khác nhau tại cùng một thời điểm. Nếu hệ thống xử lý thiếu cơ chế đồng bộ, dữ liệu điểm rất dễ bị ghi đè hoặc sai lệch khi truy cập đồng thời. Đề tài \textbf{Đ02} giải quyết bài toán này bằng cách xây dựng một ứng dụng mạng Client--Server trên giao thức TCP bằng Java 21 thuần (OpenJDK 21, không dùng thư viện ngoài), cho phép nhiều máy khách \texttt{MayKhachGiangVien} gửi lệnh \texttt{NHAP}, \texttt{THEM}, \texttt{XEM}, \texttt{TOP}, \texttt{THONGKE}/\texttt{STATS} và \texttt{CSV} đồng thời tới máy chủ \texttt{MayChuDiem}.
+Trong công tác quản lý đào tạo ở bậc đại học, nhiều giảng viên thường xuyên phải nhập và tra cứu điểm thành phần của sinh viên cho các lớp học phần khác nhau tại cùng một thời điểm. Nếu hệ thống xử lý thiếu cơ chế đồng bộ, dữ liệu điểm rất dễ bị ghi đè sai lệch hoặc xung đột cấu trúc dữ liệu khi truy cập đồng thời. Đề tài \textbf{Đ02} giải quyết bài toán này bằng cách xây dựng ứng dụng mạng Client--Server qua giao thức TCP sử dụng Java 21 thuần (OpenJDK \texttt{21.0.13.1}, không dùng thư viện ngoài), cho phép nhiều máy khách \texttt{MayKhachGiangVien} kết nối đồng thời tới máy chủ \texttt{MayChuDiem} để thực hiện các lệnh \texttt{NHAP}, \texttt{THEM}, \texttt{XEM}, \texttt{TOP}, \texttt{THONGKE}/\texttt{STATS} và \texttt{CSV}.
 
-Ở phía máy chủ, dữ liệu điểm được quản lý qua \texttt{KhoDuLieuDiem} và bảo vệ bằng khóa độc quyền theo từng lớp (\texttt{ConcurrentHashMap<String, ReentrantLock>}, có khóa theo thứ tự từ điển khi đổi lớp để phòng chống deadlock), kết hợp các bản ghi bất biến (\texttt{record SinhVien}, \texttt{HocPhan}, \texttt{Diem}, \texttt{KetQuaSinhVien}, \texttt{CanhBaoHocVu}), luồng nền định kỳ (\texttt{TacVuNenService} dùng \texttt{ScheduledExecutorService}) tự động cập nhật cache GPA và lưu tệp CSV UTF-8, cùng tầng nghiệp vụ \texttt{NghiepVuDiem} dùng Java Streams (\texttt{groupingBy}, \texttt{averagingDouble}, \texttt{counting}) và cảnh báo học vụ trả về \texttt{Optional<CanhBaoHocVu>}. Bộ kiểm thử tự động \texttt{KiemThuTatCa} đạt \textbf{39/39 ca kiểm thử} (\texttt{0} lỗi), trong đó phép thử đồng thời qua TCP với 4 máy khách gửi song song 200 lệnh \texttt{NHAP} đạt thông lượng trên \textbf{9.000 yêu cầu/giây} và đảm bảo \textbf{0 bản ghi bị mất}.
+Ở phía máy chủ, dữ liệu được quản lý tập trung tại \texttt{KhoDuLieuDiem} bằng các cấu trúc \texttt{ConcurrentHashMap} và được bảo vệ bằng khóa độc quyền \texttt{ReentrantLock} theo từng mã lớp (có cơ chế giành hai khóa theo thứ tự từ điển khi đổi lớp để loại trừ deadlock). Tầng mô hình sử dụng các \texttt{record} bất biến (\texttt{SinhVien}, \texttt{HocPhan}, \texttt{Diem}, \texttt{KetQuaSinhVien}, \texttt{CanhBaoHocVu}), \texttt{enum HocLuc} kết hợp \texttt{switch expression} và ngoại lệ riêng. Luồng nền \texttt{TacVuNenService} dùng \texttt{ScheduledExecutorService} tự động cập nhật cache GPA và lưu tệp CSV UTF-8 định kỳ mỗi 5 giây, trong khi tầng nghiệp vụ \texttt{NghiepVuDiem} dùng Java Streams (\texttt{groupingBy}, \texttt{averagingDouble}, \texttt{counting}) và trả về \texttt{Optional<CanhBaoHocVu>} khi sinh viên có hai học kỳ liên tiếp dưới ngưỡng \texttt{5.0}. Kết quả chạy bộ kiểm thử tự động \texttt{KiemThuTatCa} đạt \textbf{39/39 ca kiểm thử} (\texttt{0} lỗi), trong đó kịch bản đo thông lượng qua TCP thật với 4 máy khách gửi đồng thời 200 lệnh \texttt{NHAP} hoàn thành trong \textbf{22 ms} (tương đương \textbf{9.090,9 yêu cầu/giây}) với \textbf{0 bản ghi bị mất}.
 
 \vspace{6pt}
-\textbf{Từ khoá:} Java nâng cao, TCP Socket đa luồng, ReentrantLock theo lớp, ScheduledExecutorService, Java Streams, quản lý điểm.
+\textbf{Từ khóa:} Java 21, TCP Socket đa luồng, ReentrantLock theo lớp, ScheduledExecutorService, Java Streams, Optional, quản lý điểm.
 
-% --- Table of Contents, List of Figures, List of Tables ---
+% --- Mục lục ---
 \clearpage
 \renewcommand{\contentsname}{Mục lục}
 \tableofcontents
 
+% --- Danh mục từ viết tắt ---
+\frontchapter{Danh mục từ viết tắt}
+Bảng~\ref{tab:viettat} liệt kê các thuật ngữ và chữ viết tắt kỹ thuật được sử dụng xuyên suốt trong báo cáo.
+
+\begin{table}[htbp]
+\centering
+\caption{Danh mục các từ viết tắt và thuật ngữ kỹ thuật.}
+\label{tab:viettat}
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{\color{dauRed}Viết tắt} & \textbf{\color{dauRed}Tiếng Anh / Nguyên nghĩa} & \textbf{\color{dauRed}Ý nghĩa trong đề tài} \\
+\midrule
+API & Application Programming Interface & Giao diện lập trình ứng dụng chuẩn của Java JDK 21. \\
+CSV & Comma-Separated Values & Định dạng tệp văn bản phân tách cột bằng dấu phẩy chuẩn UTF-8. \\
+ĐTK & Điểm tổng kết & Điểm học phần tính theo trọng số $10\%$ chuyên cần, $30\%$ giữa kỳ, $60\%$ cuối kỳ. \\
+GPA & Grade Point Average & Điểm trung bình tích lũy hệ 10 có trọng số theo số tín chỉ. \\
+HP / SV & Học phần / Sinh viên & Hai thực thể dữ liệu cốt lõi được mô hình hóa bằng \texttt{record}. \\
+JDK & Java Development Kit & Bộ công cụ phát triển Java (thực nghiệm trên OpenJDK \texttt{21.0.13.1}). \\
+OOP & Object-Oriented Programming & Lập trình hướng đối tượng. \\
+TCP & Transmission Control Protocol & Giao thức truyền vận tin cậy theo luồng byte qua \texttt{ServerSocket} và \texttt{Socket}. \\
+TDD & Test-Driven Development & Phương pháp phát triển hướng kiểm thử (viết ca thử trước khi cài đặt). \\
+UML & Unified Modeling Language & Ngôn ngữ mô hình hóa thống nhất (sơ đồ Use Case, lớp, tuần tự). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% --- Danh mục hình vẽ & bảng ---
 \clearpage
 \renewcommand{\listfigurename}{Danh sách hình vẽ}
 \listoffigures
@@ -329,91 +377,277 @@ Trong công tác quản lý đào tạo ở bậc đại học, nhiều giảng 
 \listoftables
 
 % ============================================================================
-% MAIN MATTER (8-12 PAGES, STRUCTURED BY SECTION 1.4 OF AJP201)
+% NỘI DUNG CHÍNH: ĐÚNG 5 CHƯƠNG
 % ============================================================================
 \clearpage
 \pagenumbering{arabic}
 
 % ----------------------------------------------------------------------------
-% CHAPTER 1: PROBLEM AND SCOPE
+% CHƯƠNG 1. MỞ ĐẦU
 % ----------------------------------------------------------------------------
-\chapter{Bài toán và phạm vi}
+\chapter{Mở đầu}
 
 \begin{muctieuchuong}
-Chương này trình bày bối cảnh bài toán Đ02 (Quản lý điểm sinh viên một khoa), phạm vi kỹ thuật tuân thủ luật chung của học phần AJP201, và bảng đối chiếu chi tiết các chức năng bắt buộc cũng như phần mở rộng đã hoàn thành.
+Chương này trình bày bối cảnh thực tế và tính cấp thiết của bài toán quản lý điểm sinh viên cấp khoa, phân tích hạn chế của quy trình thủ công, xác định mục tiêu, đối tượng, phạm vi, phương pháp thực hiện cũng như bố cục 5 chương của báo cáo.
 \end{muctieuchuong}
 
-\section{Bối cảnh và phát biểu bài toán}
-Tại mỗi khoa đào tạo, việc nhập điểm thành phần (chuyên cần, giữa kỳ, cuối kỳ), tổng hợp điểm trung bình tích luỹ (GPA), xếp loại học lực và lập danh sách sinh viên xuất sắc theo từng lớp thường diễn ra tập trung vào cuối học kỳ. Khi nhiều giảng viên thao tác đồng thời từ các máy trạm khác nhau lên một kho dữ liệu dùng chung, hệ thống cần đảm bảo hai yêu cầu cốt lõi: (i) không xảy ra tranh chấp dữ liệu (race condition) khi nhập điểm cùng lớp, và (ii) các lớp khác nhau vẫn có thể xử lý song song để duy trì thông lượng cao.
+\section{Bối cảnh thực hiện đề tài}
+Tại các khoa đào tạo bậc đại học, công tác nhập điểm thành phần (chuyên cần, giữa kỳ, cuối kỳ), tổng hợp điểm trung bình tích lũy (GPA), xếp loại học lực và lập danh sách sinh viên xuất sắc cuối mỗi học kỳ đòi hỏi độ chính xác và tính kịp thời rất cao. Khi nhiều giảng viên bộ môn cùng truy cập để cập nhật điểm cho nhiều lớp sinh viên khác nhau trong giờ cao điểm cuối kỳ, một ứng dụng đơn lẻ chạy cục bộ trên một máy tính cá nhân không đáp ứng được nhu cầu làm việc đồng thời từ nhiều máy trạm. Trong khuôn khổ học phần \textit{Lập trình Java nâng cao (AJP201)}, đề tài \textbf{Đ02 -- Quản lý điểm sinh viên một khoa} đặt ra bài toán xây dựng hệ thống mạng Client--Server trên giao thức TCP bằng Java thuần để giải quyết trọn vẹn yêu cầu nhập điểm đồng thời, xử lý dữ liệu bằng Streams và lưu trữ bền vững~\cite{hao2026ajp201}.
 
-Đề tài \textbf{Đ02} yêu cầu xây dựng một ứng dụng mạng TCP Client--Server đa luồng đáp ứng trọn vẹn quy trình nhập điểm, tra cứu GPA, xếp loại bằng \texttt{enum}, thống kê Top 3 sinh viên mỗi lớp, xuất bảng điểm CSV định kỳ bằng luồng nền và cảnh báo học vụ khi hai kỳ liên tiếp dưới ngưỡng~\cite{hao2026ajp201}.
+\section{Lý do chọn đề tài}
+Đề tài Đ02 hội tụ đầy đủ những mảng kiến thức trọng tâm của lập trình Java hiện đại: thiết kế dữ liệu bất biến với \texttt{record} và \texttt{enum}, lập trình mạng TCP đa luồng với \texttt{ServerSocket}/\texttt{Socket} và \texttt{ExecutorService}, kiểm soát tranh chấp dữ liệu đồng thời theo độ mịn từng lớp bằng \texttt{ReentrantLock}, lập lịch tác vụ nền với \texttt{ScheduledExecutorService}, xử lý thống kê bằng Java Streams API và quản lý trường hợp vắng giá trị bằng \texttt{Optional}. Việc giải quyết bài toán này giúp nhóm rèn luyện tư duy thiết kế phân tầng rõ ràng và kiểm chứng trực tiếp tính đúng đắn dưới tải đồng thời.
 
-\section{Phạm vi thực hiện và ràng buộc kỹ thuật}
-Hệ thống được phát triển tuân thủ chặt chẽ các ràng buộc chung của học phần AJP201:
+\section{Tính cấp thiết của bài toán quản lý điểm sinh viên}
+Thực trạng tại nhiều đơn vị quản lý điểm theo cách truyền thống thường phụ thuộc vào việc từng giảng viên gửi tệp bảng tính rời rạc rồi tổng hợp thủ công. Phương pháp thủ công này bộc lộ bốn hạn chế lớn: (1) dễ phát sinh sai sót công thức khi tính điểm tổng kết thành phần hoặc GPA có trọng số tín chỉ; (2) tốn thời gian ghép nối thủ công khi lọc Top 3 sinh viên mỗi lớp hoặc rà soát cảnh báo học vụ hai học kỳ liên tiếp; (3) dễ xảy ra xung đột hoặc ghi đè mất dữ liệu nếu nhiều người sửa cùng lúc trên một tệp chia sẻ; và (4) thiếu cơ chế kiểm tra ràng buộc đầu vào tức thời (như điểm vượt quá thang $[0, 10]$ hoặc nhập sai mã sinh viên). Ứng dụng Java mạng đa luồng khắc phục trực tiếp các nhược điểm này bằng cách tập trung toàn bộ dữ liệu và quy tắc kiểm tra về máy chủ duy nhất, kết hợp khóa đồng bộ theo từng lớp để vừa bảo toàn dữ liệu vừa duy trì khả năng xử lý song song.
+
+\section{Mục tiêu tổng quát}
+Xây dựng hoàn chỉnh hệ thống phần mềm quản lý điểm sinh viên một khoa theo kiến trúc Client--Server qua giao thức TCP sử dụng Java 21 chuẩn, bảo đảm an toàn đồng thời khi nhiều giảng viên thao tác song song, xử lý thống kê và cảnh báo học vụ chính xác, lưu trữ bền vững xuống tệp CSV UTF-8 và đóng gói thành hai tệp JAR thực thi độc lập.
+
+\section{Mục tiêu cụ thể}
+Để đạt mục tiêu tổng quát, nhóm đặt ra các mục tiêu cụ thể sau:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item Xây dựng tầng mô hình dữ liệu bất biến bằng \texttt{record} (\texttt{SinhVien}, \texttt{HocPhan}, \texttt{Diem}, \texttt{KetQuaSinhVien}, \texttt{CanhBaoHocVu}), \texttt{enum HocLuc} kết hợp \texttt{switch expression} và ngoại lệ nghiệp vụ tùy chỉnh.
+  \item Tổ chức kho lưu trữ trung tâm sử dụng \texttt{Map<String, List<Diem>>} trên nền \texttt{ConcurrentHashMap} và khóa đồng bộ \texttt{ReentrantLock} riêng biệt cho từng mã lớp, bảo đảm không mất dữ liệu và không phát sinh deadlock.
+  \item Cài đặt tầng nghiệp vụ dùng Java Streams API (\texttt{Collectors.groupingBy}, \texttt{averagingDouble}, \texttt{counting}) để tính GPA tích lũy, GPA theo học kỳ, GPA trung bình từng lớp, lọc Top 3 mỗi lớp và phát hiện cảnh báo học vụ 2 kỳ liên tiếp dưới \texttt{5.0} bằng \texttt{Optional}.
+  \item Xây dựng máy chủ TCP đa luồng (\texttt{MayChuDiem}) kết hợp luồng nền định kỳ (\texttt{ScheduledExecutorService}) và máy khách dòng lệnh (\texttt{MayKhachGiangVien}) hỗ trợ đầy đủ các lệnh \texttt{NHAP}, \texttt{THEM}, \texttt{XEM}, \texttt{TOP}, \texttt{THONGKE}/\texttt{STATS}, \texttt{CSV}, \texttt{HELP}, \texttt{THOAT}.
+  \item Kiểm chứng toàn bộ hệ thống bằng bộ ca kiểm thử tự động viết bằng Java thuần, đóng gói hoàn chỉnh tệp JAR và kịch bản chạy trên Windows.
+\end{enumerate}
+
+\section{Đối tượng nghiên cứu}
+Đối tượng nghiên cứu chính của đề tài gồm: (i) mô hình dữ liệu nghiệp vụ quản lý điểm đại học (sinh viên, lớp, học phần có số tín chỉ, điểm thành phần 10--30--60, học kỳ, học lực và cảnh báo học vụ); (ii) kỹ thuật lập trình mạng TCP đa luồng trong Java 21; (iii) cơ chế đồng bộ hóa mịn (\textit{fine-grained locking}) bằng \texttt{ReentrantLock} và tác vụ nền định kỳ \texttt{ScheduledExecutorService}; và (iv) xử lý dữ liệu bằng Java Streams API cùng lưu trữ tệp CSV chuẩn UTF-8.
+
+\section{Phạm vi thực hiện}
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Ngôn ngữ và thư viện:} Java 21 (biên dịch và kiểm thử thực tế trên OpenJDK \texttt{21.0.13.1}), chỉ sử dụng thư viện chuẩn (\texttt{java.net}, \texttt{java.util.concurrent}, \texttt{java.util.stream}, \texttt{java.nio.file}, \texttt{java.io}); không dùng Spring hay thư viện ngoài (kể cả kiểm thử tự động cũng viết bằng Java thuần).
-  \item \textbf{Lưu trữ dữ liệu:} Không dùng hệ quản trị cơ sở dữ liệu; dữ liệu lưu trữ bền vững và nạp lại qua các tệp CSV chuẩn UTF-8 trong thư mục \texttt{data/} (\texttt{sinhvien.csv}, \texttt{hocphan.csv}, \texttt{diem.csv}) cùng bảng điểm xuất \texttt{bang-diem.csv} và \texttt{bang-diem-<maLop>.csv} theo cơ chế ghi tệp tạm \texttt{.tmp} rồi \texttt{Files.move}.
-  \item \textbf{Chuẩn mã nguồn:} Tổ chức theo 5 gói dưới \texttt{vn.dau.cntt.diem} (\texttt{model}, \texttt{luutru}, \texttt{nghiepvu}, \texttt{mang}, \texttt{giaodien}), sử dụng \texttt{record} kèm compact constructor kiểm tra hợp lệ, \texttt{enum} có trường/hành vi và \texttt{switch expression}, ngoại lệ riêng (\texttt{DuLieuKhongHopLeException}, \texttt{KhongTimThayException}), \texttt{try-with-resources} khi mở tệp/socket và đóng gói thành hai tệp \texttt{.jar} trong \texttt{dist/}.
-  \item \textbf{Phạm vi ngoài đề:} Chưa triển khai giao diện đồ hoạ Swing/JavaFX và chưa tích hợp xác thực đăng nhập theo tài khoản giảng viên (tập trung toàn bộ vào lõi mạng TCP, đồng thời và xử lý dữ liệu).
+  \item \textbf{Trong phạm vi thực hiện:} Toàn bộ lõi ứng dụng phía Server và Client chạy dòng lệnh bằng Java 21 thuần (OpenJDK \texttt{21.0.13.1}), không dùng thư viện hay framework bên ngoài; lưu trữ bền vững bằng các tệp CSV UTF-8 trong thư mục \texttt{data/} (\texttt{sinhvien.csv}, \texttt{hocphan.csv}, \texttt{diem.csv}) cùng xuất bảng điểm \texttt{bang-diem.csv} và \texttt{bang-diem-<maLop>.csv}.
+  \item \textbf{Ngoài phạm vi hiện tại:} Hệ thống chưa xây dựng giao diện đồ họa (Swing/JavaFX), chưa dùng hệ quản trị cơ sở dữ liệu quan hệ (MySQL/PostgreSQL), chưa mã hóa TLS đường truyền TCP và chưa tích hợp cơ chế đăng nhập phân quyền tài khoản giảng viên.
 \end{itemize}
 
-\section{Bảng đối chiếu chức năng đã làm và chưa làm}
-Bảng~\ref{tab:chucnang} tổng hợp mức độ hoàn thành toàn bộ yêu cầu bắt buộc và mở rộng của đề tài Đ02.
+\section{Phương pháp thực hiện}
+Nhóm áp dụng quy trình kỹ thuật kết hợp giữa \textbf{kiến trúc phân tầng} (tách 5 gói \texttt{model}, \texttt{luutru}, \texttt{nghiepvu}, \texttt{mang}, \texttt{giaodien}) và \textbf{kiểm thử hướng dẫn phát triển (TDD)}: ở mỗi nhóm chức năng từ \texttt{CN01} đến \texttt{CN11}, nhóm thiết kế rõ đặc tả ca bình thường và ca biên, viết bộ ca kiểm thử trước, cài đặt mã nguồn Java 21 đạt toàn bộ ca thử rồi tiếp tục kiểm tra hồi quy toàn hệ thống.
 
-\begin{table}[htbp]
-\centering
-\caption{Đối chiếu chức năng bắt buộc và mở rộng của đề tài Đ02.}
-\label{tab:chucnang}
-\small
-\begin{tabularx}{\textwidth}{@{}llX@{}}
-\toprule
-\textbf{\color{dauRed}Nhóm yêu cầu} & \textbf{\color{dauRed}Trạng thái} & \textbf{\color{dauRed}Chi tiết cài đặt thực tế} \\
-\midrule
-Ứng dụng mạng TCP & Đã xong & \texttt{MayChuDiem} đa luồng (\texttt{ExecutorService} cố định 20 luồng) + \texttt{XuLyKetNoiClient} phục vụ nhiều \texttt{MayKhachGiangVien} qua lệnh \texttt{NHAP}, \texttt{THEM}, \texttt{XEM}, \texttt{TOP}, \texttt{THONGKE}/\texttt{STATS}, \texttt{CSV}, \texttt{HELP}, \texttt{THOAT}. \\
-Điểm thành phần & Đã xong & \texttt{record Diem} lưu chuyên cần (10\%), giữa kỳ (30\%), cuối kỳ (60\%) và tính \texttt{tinhDiemTongKet()}; \texttt{record HocPhan} lưu số tín chỉ để tính GPA có trọng số. \\
-Đồng thời \& Khoá & Đã xong & Khoá \texttt{ReentrantLock} riêng theo \texttt{maLop} trong \texttt{KhoDuLieuDiem}; luồng nền \texttt{TacVuNenService} (\texttt{ScheduledExecutorService}) cập nhật cache GPA và lưu tệp định kỳ mỗi 5 giây. \\
-Dữ liệu \& Streams & Đã xong & \texttt{Map<String, List<Diem>>}, tính GPA trung bình lớp bằng \texttt{groupingBy} + \texttt{averagingDouble}, thống kê xếp loại bằng \texttt{groupingBy} + \texttt{counting}, lọc Top 3 mỗi lớp, xếp loại \texttt{enum HocLuc} qua \texttt{switch expression}. \\
-Luật chung Java 21 & Đã xong & Có \texttt{DuLieuKhongHopLeException}, \texttt{KhongTimThayException}, \texttt{try-with-resources}, Javadoc tiếng Việt rõ ràng, đóng gói \texttt{may-chu-diem.jar} và \texttt{may-khach-giang-vien.jar}. \\
-Mở rộng (\texttt{Optional}) & Đã xong & \texttt{kiemTraCanhBaoHocVu()} tính GPA từng kỳ theo \texttt{TreeMap} và trả về \texttt{Optional<CanhBaoHocVu>} khi có 2 kỳ liên tiếp GPA $< 5{,}0$. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\section{Ý nghĩa khoa học và thực tiễn}
+Về mặt học thuật, đồ tài chứng minh tính hiệu quả của việc kết hợp cấu trúc dữ liệu bất biến (\texttt{record}), khóa theo lớp (\texttt{ReentrantLock}) và lập trình hàm (Java Streams, \texttt{Optional}) nhằm giảm thiểu lỗi đồng thời mà vẫn giữ mã nguồn gọn gàng, dễ kiểm chứng~\cite{goetz2006java, bloch2018effective}. Về mặt thực tiễn, hệ thống có thể đóng gói gọn nhẹ thành hai tệp JAR chạy ngay trên các máy cùng mạng nội bộ để mô phỏng quy trình nhập điểm tập trung của một khoa.
+
+\section{Bố cục báo cáo}
+Ngoài phần mở đầu, Tài liệu tham khảo và Phụ lục, nội dung chính của báo cáo được tổ chức thành \textbf{5 chương}:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Chương 1. Mở đầu:} Trình bày bối cảnh, lý do, tính cấp thiết, mục tiêu, phạm vi, phương pháp và bố cục báo cáo.
+  \item \textbf{Chương 2. Cơ sở lý thuyết và công nghệ:} Phân tích 12 nền tảng và kỹ thuật Java thực sự được sử dụng trong mã nguồn dự án.
+  \item \textbf{Chương 3. Phân tích và thiết kế hệ thống:} Trình bày khảo sát, yêu cầu chức năng/phi chức năng, sơ đồ Use Case, kiến trúc, phân rã, sơ đồ lớp UML, sơ đồ tuần tự, cấu trúc dữ liệu và giao thức TCP.
+  \item \textbf{Chương 4. Cài đặt, kiểm thử và đánh giá:} Trình bày chi tiết cài đặt các lớp/phương thức chính, mã nguồn minh họa, kết quả thực nghiệm, khung ảnh minh chứng, bảng 39 ca kiểm thử, số đo thông lượng và đánh giá ưu/hạn chế.
+  \item \textbf{Chương 5. Kết luận và hướng phát triển:} Tổng kết kết quả đạt được, đối chiếu mục tiêu, phân công thành viên, lịch sử phát triển, khai báo AI, bài học kinh nghiệm và hướng mở rộng.
+\end{itemize}
 
 % ----------------------------------------------------------------------------
-% CHAPTER 2: SYSTEM DESIGN
+% CHƯƠNG 2. CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ
+% ----------------------------------------------------------------------------
+\chapter{Cơ sở lý thuyết và công nghệ}
+
+\begin{muctieuchuong}
+Chương này trình bày có hệ thống cơ sở lý thuyết, nguyên lý hoạt động, vai trò, cách áp dụng vào mã nguồn thật cũng như ưu điểm và hạn chế của 12 công nghệ Java 21 và công cụ được sử dụng trực tiếp trong đề tài Đ02.
+\end{muctieuchuong}
+
+\section{Tổng quan về ngôn ngữ Java 21}
+\textbf{Khái niệm và nguyên lý:} Java là ngôn ngữ lập trình hướng đối tượng biên dịch sang bytecode chạy trên máy ảo JVM, hỗ trợ mạnh mẽ quản lý bộ nhớ tự động, đa luồng và an toàn kiểu tĩnh~\cite{oracle2023java}. Phiên bản Java 21 (LTS) tích hợp hoàn chỉnh các tính năng hiện đại như \texttt{record}, \texttt{switch expression}, \texttt{Optional} và bộ thư viện đồng thời chuẩn.
+\textbf{Vai trò và cách áp dụng:} Toàn bộ dự án sử dụng duy nhất Java 21 chuẩn (biên dịch thực nghiệm trên OpenJDK \texttt{21.0.13.1}). \texttt{record} được dùng cho \texttt{SinhVien}, \texttt{HocPhan}, \texttt{Diem}, \texttt{KetQuaSinhVien}, \texttt{CanhBaoHocVu}; \texttt{switch expression} được dùng trong \texttt{HocLuc.moTaChiTiet()} và \texttt{BoXuLyLenh.xuLy()}.
+\textbf{Ưu điểm và hạn chế:} Ưu điểm là không phụ thuộc thư viện ngoài, chạy đa nền tảng và kiểm tra lỗi sớm lúc biên dịch; hạn chế là giao diện dòng lệnh mặc định trên Windows cần tham số UTF-8 để hiển thị tiếng Việt chính xác.
+
+\section{Lập trình hướng đối tượng và tính bất biến}
+\textbf{Khái niệm và nguyên lý:} OOP tổ chức phần mềm quanh các đối tượng đóng gói trạng thái và hành vi, kết hợp nguyên lý bất biến (\textit{immutability}) nhằm ngăn thay đổi trạng thái sau khởi tạo~\cite{bloch2018effective}.
+\textbf{Vai trò và cách áp dụng:} Hệ thống tách trách nhiệm rõ ràng qua 5 tầng gói dưới \texttt{vn.dau.cntt.diem}. Các thực thể giá trị dùng \texttt{record} với các trường \texttt{final} và tự kiểm tra tính hợp lệ trong *compact constructor* thông qua lớp tiện ích \texttt{KiemTraDuLieu}, còn \texttt{enum HocLuc} đóng gói cả hằng số, ngưỡng điểm (\texttt{8.0}, \texttt{6.5}, \texttt{5.0}, \texttt{0.0}) lẫn logic phân bậc \texttt{HocLuc.tu(double)}.
+\textbf{Ưu điểm và hạn chế:} Đối tượng bất biến an toàn tuyệt đối khi đọc từ nhiều luồng; nhược điểm là mỗi lần cập nhật điểm phải tạo bản ghi \texttt{Diem} mới thay vì sửa trực tiếp trường.
+
+\section{TCP Socket}
+\textbf{Khái niệm và nguyên lý:} TCP (\textit{Transmission Control Protocol}) là giao thức tầng giao vận hướng kết nối, đảm bảo dữ liệu truyền đi theo đúng thứ tự, không mất gói và không lỗi nhờ cơ chế bắt tay ba bước và xác nhận ACK~\cite{oracle2023java}. Trong Java, gói \texttt{java.net} cung cấp \texttt{ServerSocket} để lắng nghe tại một cổng và \texttt{Socket} để thiết lập kênh giao tiếp hai chiều qua luồng byte.
+\textbf{Vai trò và cách áp dụng:} Lớp \texttt{MayChuDiem} mở \texttt{ServerSocket} tại cổng mặc định \texttt{5000} (hỗ trợ truyền cổng bất kỳ hoặc cổng \texttt{0} khi kiểm thử), trong khi \texttt{MayKhachGiangVien} tạo \texttt{Socket(host, port)} và giao tiếp văn bản từng dòng UTF-8 qua \texttt{BufferedReader} và \texttt{PrintWriter(..., true, StandardCharsets.UTF\_8)}.
+\textbf{Ưu điểm và hạn chế:} Độ tin cậy cao, phù hợp thao tác nhập điểm không được thất lạc dữ liệu; hạn chế là kết nối TCP truyền thống giữ một socket mở cho mỗi phiên client và truyền văn bản thuần nếu chưa bọc lớp bảo mật TLS.
+
+\section{Mô hình Client--Server}
+\textbf{Khái niệm và nguyên lý:} Mô hình Client--Server phân chia ứng dụng thành máy chủ nắm giữ tài nguyên/nghiệp vụ tập trung và nhiều máy khách gửi yêu cầu qua mạng để nhận phản hồi.
+\textbf{Vai trò và cách áp dụng:} Máy chủ \texttt{MayChuDiem} quản lý duy nhất một thực thể \texttt{KhoDuLieuDiem}, \texttt{NghiepVuDiem}, \texttt{LuuTruTepService} và \texttt{BoXuLyLenh}, đóng vai trò nguồn chân lý duy nhất. Các máy khách \texttt{MayKhachGiangVien} chỉ thu nhận lệnh từ bàn phím giảng viên, gửi sang server và đọc phản hồi kết thúc bằng dòng đánh dấu \texttt{<<END>>} (\texttt{MayChuDiem.DAU\_KET\_THUC}).
+\textbf{Ưu điểm và hạn chế:} Dữ liệu đồng nhất ở một nơi, dễ mở rộng số lượng client; nhược điểm là nếu máy chủ dừng hoạt động thì các client không thể thực hiện thao tác mới.
+
+\section{Lập trình đa luồng và Bể luồng}
+\textbf{Khái niệm và nguyên lý:} Đa luồng (\textit{Multithreading}) cho phép nhiều luồng thực thi tiến trình chạy đồng thời trên nhiều nhân CPU hoặc luân phiên khi chờ I/O~\cite{goetz2006java}. Thay vì tạo vô hạn \texttt{Thread} mới, \texttt{ExecutorService} quản lý sẵn một bể luồng cố định (\textit{thread pool}) nhận các tác vụ \texttt{Runnable}. Ngoài ra, \texttt{ScheduledExecutorService} cho phép lập lịch chạy tác vụ định kỳ theo chu kỳ cố định.
+\textbf{Vai trò và cách áp dụng:} \texttt{MayChuDiem} dùng \texttt{Executors.newFixedThreadPool(20)} nộp từng kết nối vào \texttt{XuLyKetNoiClient implements Runnable} để luồng chính tiếp tục \texttt{accept()} mà không bị một client làm nghẽn. Song song đó, \texttt{TacVuNenService} dùng \texttt{Executors.newSingleThreadScheduledExecutor} chạy \texttt{scheduleAtFixedRate} mỗi \texttt{5000 ms} để cập nhật cache GPA và lưu CSV.
+\textbf{Ưu điểm và hạn chế:} Tránh cạn kiệt tài nguyên tạo luồng mới và phục vụ nhiều giảng viên song song; hạn chế của bể cố định 20 luồng là client thứ 21 phải chờ nếu cả 20 luồng đều đang giữ kết nối mở đồng thời.
+
+\section{Đồng bộ hóa dữ liệu}
+\textbf{Khái niệm và nguyên lý:} Khi nhiều luồng vừa đọc vừa ghi trên cùng vùng nhớ dùng chung, hiện tượng tranh chấp dữ liệu (\textit{race condition}) hoặc \texttt{ConcurrentModificationException} có thể xảy ra nếu thiếu đồng bộ hóa~\cite{goetz2006java}.
+\textbf{Vai trò và cách áp dụng:} Dự án kết hợp ba kỹ thuật đồng bộ: (1) dùng \texttt{ConcurrentHashMap} cho các bảng tra cứu chính trong \texttt{KhoDuLieuDiem} và cache trong \texttt{NghiepVuDiem}; (2) dùng từ khóa \texttt{volatile} cho cờ \texttt{dangChay} trong \texttt{MayChuDiem} và \texttt{TacVuNenService} để mọi luồng thấy ngay trạng thái dừng; và (3) dùng khối \texttt{synchronized (khoaGhiTep)} trong \texttt{LuuTruTepService} để các thao tác ghi tệp không chồng chéo nhau.
+\textbf{Ưu điểm và hạn chế:} Đảm bảo tính nhất quán bộ nhớ và tệp tin; nhược điểm là cần phân tích cẩn thận phạm vi khóa để không biến toàn hệ thống thành xử lý tuần tự.
+
+\section{Cơ chế khóa ReentrantLock và kiểm soát truy cập}
+\textbf{Khái niệm và nguyên lý:} \texttt{ReentrantLock} thuộc \texttt{java.util.concurrent.locks} cung cấp cơ chế khóa tường minh với \texttt{lock()} và \texttt{unlock()}, cho phép đặt một khóa riêng cho từng phân vùng dữ liệu và giải phóng chắc chắn trong khối \texttt{finally}~\cite{goetz2006java}.
+\textbf{Vai trò và cách áp dụng:} Thay vì khóa toàn khoa, \texttt{KhoDuLieuDiem} ánh xạ mỗi mã lớp tới một \texttt{ReentrantLock} riêng thông qua \texttt{khoaTheoLop.computeIfAbsent(maLopSach, k -> new ReentrantLock())}. Khi nhập hoặc đọc điểm sinh viên, \texttt{thucThiVoiKhoaSinhVien} lấy khóa của lớp hiện tại và kiểm tra lại \texttt{maLop} sau khi vào vùng khóa; khi đổi lớp trong \texttt{themSinhVien}, hai khóa được giành theo thứ tự từ điển cố định để loại trừ deadlock.
+\textbf{Ưu điểm và hạn chế:} Tăng thông lượng song song rõ rệt khi giảng viên nhập điểm ở các lớp khác nhau; nhược điểm là mã nguồn phức tạp hơn so với một khối \texttt{synchronized} toàn cục.
+
+\section{Java Collections Framework}
+\textbf{Khái niệm và nguyên lý:} Collections Framework cung cấp các giao diện và lớp cấu trúc dữ liệu chuẩn như \texttt{List}, \texttt{Map}, \texttt{TreeMap}, \texttt{EnumMap} với độ phức tạp truy xuất tối ưu~\cite{oracle2023java}.
+\textbf{Vai trò và cách áp dụng:} Điểm của sinh viên được lưu đúng chuẩn đề bài dưới dạng \texttt{Map<String, List<Diem>>} (\texttt{diemTheoSinhVien}), sử dụng \texttt{ArrayList} làm danh sách điểm của từng sinh viên và trả ra ngoài bằng \texttt{List.copyOf} / \texttt{Map.copyOf} bất biến. \texttt{TreeMap} được dùng trong \texttt{tinhGpaTheoKy}, \texttt{tinhTrungBinhTheoLop} và \texttt{layTop3MoiLop} để tự động sắp tăng dần theo mã học kỳ hoặc mã lớp; \texttt{EnumMap} được dùng trong \texttt{thongKeXepLoai} để bảo đảm đủ 4 bậc \texttt{HocLuc}.
+\textbf{Ưu điểm và hạn chế:} Tận dụng tìm kiếm $O(1)$ của bảng băm kết hợp sắp xếp tự nhiên $O(\log n)$ của \texttt{TreeMap}; nhược điểm là phải chú ý trả bản sao bất biến khi đọc đa luồng.
+
+\section{Java Streams API và lớp Optional}
+\textbf{Khái niệm và nguyên lý:} Java Streams API cung cấp đường ống xử lý tập hợp theo phong cách khai báo (\texttt{stream}, \texttt{filter}, \texttt{map}, \texttt{sorted}, \texttt{limit}, \texttt{collect}), còn \texttt{Optional<T>} gói giá trị có thể vắng mặt để tránh lỗi \texttt{NullPointerException}~\cite{bloch2018effective}.
+\textbf{Vai trò và cách áp dụng:} Trong \texttt{NghiepVuDiem}, \texttt{tinhTrungBinhTheoLop()} dùng \texttt{Collectors.groupingBy(SinhVien::maLop, TreeMap::new, Collectors.averagingDouble(...))}; \texttt{layTop3MoiLop()} dùng \texttt{.sorted(SAP\_XEP\_TOP).limit(3).toList()}; và \texttt{thongKeXepLoai()} dùng \texttt{Collectors.groupingBy(KetQuaSinhVien::hocLuc, Collectors.counting())}. Hàm \texttt{kiemTraCanhBaoHocVu()} trả về \texttt{Optional<CanhBaoHocVu>} để tầng giao thức xử lý tường minh bằng \texttt{ifPresent} và \texttt{map(...).orElse(...)}.
+\textbf{Ưu điểm và hạn chế:} Mã xử lý ngắn gọn, dễ đọc, ít lỗi chỉ số vòng lặp; hạn chế là cần tránh thực hiện thao tác thay đổi trạng thái bên trong biểu thức lambda.
+
+\section{Xử lý ngoại lệ tùy chỉnh}
+\textbf{Khái niệm và nguyên lý:} Cơ chế ngoại lệ của Java tách luồng xử lý bình thường khỏi luồng xử lý lỗi, cho phép định nghĩa các lớp ngoại lệ miền riêng kế thừa \texttt{RuntimeException} hoặc \texttt{Exception}~\cite{oracle2023java}.
+\textbf{Vai trò và cách áp dụng:} Dự án định nghĩa hai ngoại lệ chuyên biệt là \texttt{DuLieuKhongHopLeException} và \texttt{KhongTimThayException}. Các tầng mô hình và kho lưu trữ ném ngoại lệ ngay khi vi phạm ràng buộc, còn \texttt{BoXuLyLenh.xuLy} bắt toàn bộ các ngoại lệ này cùng \texttt{IOException} để trả về thông báo \texttt{ERR|...} thân thiện cho client mà không làm ngắt kết nối hoặc dừng máy chủ.
+\textbf{Ưu điểm và hạn chế:} Tập trung hóa xử lý lỗi ở biên giao thức mạng; nhược điểm là do kế thừa \texttt{RuntimeException} nên người gọi mới phải đọc kỹ tài liệu phương thức để biết các ngoại lệ có thể phát sinh.
+
+\section{Đọc ghi dữ liệu và xuất tệp CSV}
+\textbf{Khái niệm và nguyên lý:} Gói \texttt{java.nio.file} kết hợp \texttt{java.io} (\texttt{BufferedReader}, \texttt{BufferedWriter}) và khối \texttt{try-with-resources} đảm bảo đóng luồng tệp tự động theo chuẩn \texttt{AutoCloseable} với bảng mã \texttt{StandardCharsets.UTF\_8}.
+\textbf{Vai trò và cách áp dụng:} Lớp \texttt{LuuTruTepService} lưu trạng thái toàn khoa xuống 3 tệp \texttt{sinhvien.csv}, \texttt{hocphan.csv}, \texttt{diem.csv} và xuất báo cáo điểm tổng hợp \texttt{bang-diem.csv} cũng như theo từng lớp \texttt{bang-diem-<maLop>.csv}. Việc ghi tệp sử dụng mẫu ghi vào tệp tạm \texttt{.tmp} rồi gọi \texttt{Files.move(..., StandardCopyOption.REPLACE\_EXISTING)} để tránh hỏng dữ liệu nếu mất điện giữa chừng; hàm đọc hỗ trợ cả tệp không có dòng tiêu đề và giá trị chứa dấu ngoặc kép \texttt{"..."}.
+\textbf{Ưu điểm và hạn chế:} Dữ liệu bền vững, mở trực tiếp được bằng Excel/LibreOffice với tiếng Việt UTF-8; nhược điểm là mỗi lần lưu định kỳ ghi lại toàn bộ tập bản ghi thay vì ghi tăng dần theo giao dịch.
+
+\section{Các công cụ phát triển, biên dịch và kiểm thử}
+\textbf{Thành phần và vai trò:} Hệ thống được biên dịch trực tiếp bằng trình biên dịch \texttt{javac} và đóng gói bằng công cụ \texttt{jar} của OpenJDK \texttt{21.0.13.1}, tự động hóa qua 4 tệp kịch bản Windows: \texttt{kiemthu.bat} (biên dịch \texttt{src} + \texttt{test} và chạy \texttt{KiemThuTatCa}), \texttt{donggoi.bat} (đóng gói 2 tệp JAR thực thi vào \texttt{dist/}), \texttt{chay-server.bat} và \texttt{chay-client.bat}. Dự án cũng kèm cấu hình Eclipse/Java Language Server (\texttt{.project}, \texttt{.classpath}, \texttt{.settings/}) và quản lý phiên bản bằng Git.
+\textbf{Ưu điểm và hạn chế:} Bộ kiểm thử thuần Java 21 chạy độc lập không cần tải thêm JUnit hay Maven/Gradle, triển khai tức thì chỉ với bộ JDK chuẩn.
+
+% ----------------------------------------------------------------------------
+% CHƯƠNG 3. PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
 % ----------------------------------------------------------------------------
 \chapter{Phân tích và thiết kế hệ thống}
 
 \begin{muctieuchuong}
-Chương này mô tả kiến trúc Client--Server đa luồng, sơ đồ lớp cùng cấu trúc bản ghi dữ liệu, bảng lệnh giao thức TCP tự định nghĩa và cơ chế khoá đồng thời theo lớp.
+Chương này trình bày kết quả khảo sát bài toán Đ02, phân tích yêu cầu chức năng và phi chức năng, mô hình Use Case, kiến trúc Client--Server, phân rã chức năng, sơ đồ lớp UML chuẩn xác theo mã nguồn, sơ đồ tuần tự, cấu trúc dữ liệu, giao thức TCP và các quy trình xử lý cốt lõi.
 \end{muctieuchuong}
 
-\section{Kiến trúc tổng thể Client--Server}
-Hệ thống áp dụng mô hình tập trung Client--Server qua TCP Socket như minh hoạ ở Hình~\ref{fig:arch}. Mỗi \texttt{MayKhachGiangVien} kết nối tới cổng \texttt{5000} (có thể thay đổi qua tham số dòng lệnh) sẽ được \texttt{ServerSocket} tiếp nhận và giao cho một tác vụ \texttt{XuLyKetNoiClient} trong bể luồng cố định \texttt{ExecutorService} (mặc định 20 luồng, kèm giới hạn chờ nhàn rỗi \texttt{setSoTimeout} 300 giây). Tất cả luồng phục vụ điều phối lệnh qua \texttt{BoXuLyLenh} tới kho dữ liệu \texttt{KhoDuLieuDiem}, tầng nghiệp vụ \texttt{NghiepVuDiem} và dịch vụ tệp \texttt{LuuTruTepService}. Song song đó, \texttt{TacVuNenService} dùng \texttt{ScheduledExecutorService} kích hoạt định kỳ mỗi 5 giây để cập nhật cache GPA và ghi dữ liệu xuống thư mục \texttt{data/}.
+\section{Khảo sát bài toán}
+Dựa trên đề tài \textbf{Đ02 -- Quản lý điểm sinh viên một khoa}~\cite{hao2026ajp201}, hệ thống cần quản lý ba thực thể chính: sinh viên (gồm mã SV, họ tên, mã lớp), học phần (mã học phần, tên học phần, số tín chỉ) và điểm thành phần theo học kỳ (chuyên cần $10\%$, giữa kỳ $30\%$, cuối kỳ $60\%$). Tại thời điểm nhập điểm cuối kỳ, nhiều giảng viên kết nối từ các máy trạm khác nhau tới cùng một máy chủ khoa; hệ thống phải khóa theo mã lớp để không mất cập nhật trong cùng một lớp nhưng vẫn giữ song song giữa các lớp khác nhau, tự động tính GPA có trọng số tín chỉ, xếp loại bằng \texttt{enum}, lọc Top 3 mỗi lớp, xuất CSV UTF-8, chạy luồng nền định kỳ và phát hiện cảnh báo học vụ khi hai kỳ liên tiếp có GPA dưới ngưỡng \texttt{5.0}.
+
+\section{Phân tích yêu cầu chức năng}
+Các yêu cầu chức năng được chuẩn hóa theo mã từ \texttt{CN01} đến \texttt{CN11} như trình bày ở Bảng~\ref{tab:yeucauchucnang}.
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng tổng hợp yêu cầu chức năng hệ thống Đ02 (CN01--CN11).}
+\label{tab:yeucauchucnang}
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{\color{dauRed}Mã} & \textbf{\color{dauRed}Tên chức năng} & \textbf{\color{dauRed}Mô tả yêu cầu và lớp thực hiện} \\
+\midrule
+CN01 & Mô hình \& Xếp loại & Chuẩn hóa và kiểm tra dữ liệu đầu vào (\texttt{KiemTraDuLieu}), tạo các \texttt{record} bất biến, \texttt{enum HocLuc} và hai ngoại lệ riêng. \\
+CN02 & Kho \& Khóa theo lớp & Lưu \texttt{Map<String, List<Diem>>} trong \texttt{KhoDuLieuDiem}, khóa \texttt{ReentrantLock} theo từng \texttt{maLop}. \\
+CN03 & Tính GPA \& Streams & Tính GPA có trọng số tín chỉ, tính trung bình từng lớp bằng \texttt{groupingBy + averagingDouble}, lấy Top 3 mỗi lớp (\texttt{NghiepVuDiem}). \\
+CN04 & Cảnh báo học vụ & Kiểm tra 2 học kỳ liên tiếp có GPA $< 5{,}0$ theo \texttt{TreeMap}, trả về \texttt{Optional<CanhBaoHocVu>}. \\
+CN05 & Lưu trữ \& Xuất CSV & Lưu/nạp \texttt{sinhvien.csv}, \texttt{hocphan.csv}, \texttt{diem.csv} và xuất \texttt{bang-diem.csv} qua \texttt{LuuTruTepService}. \\
+CN06 & Luồng nền định kỳ & \texttt{TacVuNenService} dùng \texttt{ScheduledExecutorService} cập nhật cache GPA và lưu tệp mỗi 5 giây. \\
+CN07 & Xử lý giao thức lệnh & \texttt{BoXuLyLenh} dùng \texttt{switch expression} xử lý \texttt{NHAP}, \texttt{XEM}, \texttt{TOP}, \texttt{CSV}, \texttt{HELP}, \texttt{THOAT}. \\
+CN08 & Máy chủ TCP đa luồng & \texttt{MayChuDiem} + \texttt{XuLyKetNoiClient} phục vụ song song qua \texttt{ExecutorService} (20 luồng). \\
+CN09 & Máy khách Console & \texttt{MayKhachGiangVien} kết nối \texttt{Socket}, gửi lệnh và đọc phản hồi kết thúc bằng \texttt{<<END>>}. \\
+CN10 & Mở rộng tự chọn & Thêm lệnh \texttt{THEM SV/HP} (ngoặc kép), \texttt{THONGKE}/\texttt{STATS}, \texttt{TOP ALL}, \texttt{CSV LOP}. \\
+CN11 & Xử lý lỗi đồng thời/biên & Khóa 2 lớp theo thứ tự từ điển khi đổi lớp, \texttt{setSoTimeout(300s)}, phát hiện đứt trước \texttt{<<END>>}, đọc CSV thiếu header/ngoặc kép. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:yeucauchucnang} cho thấy toàn bộ yêu cầu từ phần lõi dữ liệu đến giao thức TCP, đa luồng và mở rộng đều được ánh xạ rõ ràng tới từng gói và lớp cụ thể trong mã nguồn, bảo đảm không bỏ sót yêu cầu bắt buộc nào của đề bài.
+
+\section{Phân tích yêu cầu phi chức năng}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Tính toàn vẹn và an toàn đồng thời:} Không mất bản ghi điểm khi nhiều client nhập cùng một lớp; không deadlock khi đổi lớp đồng thời với nhập điểm; không làm ngắt tiến trình lịch nền nếu có lỗi I/O tạm thời.
+  \item \textbf{Độ sẵn sàng và chịu lỗi:} Dữ liệu sai từ một client chỉ trả \texttt{ERR|...} và giữ nguyên phiên; kết nối treo quá \texttt{300.000 ms} tự đóng để giải phóng luồng trong bể; lỗi cổng đã chiếm (\texttt{BindException}) được thông báo rõ ràng; chặn tấn công thoát thư mục (\textit{path traversal}) ở lệnh \texttt{CSV}.
+  \item \textbf{Tính bền vững và mã hóa:} Toàn bộ giao tiếp TCP và tệp CSV dùng chuẩn \texttt{UTF-8} giữ nguyên dấu tiếng Việt; ghi tệp theo cơ chế tạm \texttt{.tmp} rồi \texttt{Files.move}.
+  \item \textbf{Khả năng bảo trì và kiểm chứng:} Chỉ dùng Java 21 chuẩn, tách 5 tầng rõ ràng, kèm 39 ca kiểm thử tự động độc lập.
+\end{itemize}
+
+\section{Xác định các đối tượng sử dụng}
+Hệ thống xác định hai tác nhân tương tác chính:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Giảng viên (thông qua \texttt{MayKhachGiangVien}):} Kết nối tới máy chủ qua TCP Socket để thêm sinh viên/học phần, nhập điểm thành phần, tra cứu bảng điểm/cảnh báo học vụ, xem Top 3, thống kê xếp loại và yêu cầu xuất tệp CSV.
+  \item \textbf{Hệ thống lập lịch nền (\texttt{TacVuNenService}):} Tác nhân thời gian định kỳ kích hoạt sau mỗi chu kỳ 5 giây (và khi tắt máy chủ) để làm mới cache GPA và đồng bộ dữ liệu xuống thư mục \texttt{data/}.
+\end{enumerate}
+
+\section{Đặc tả chức năng hệ thống và Sơ đồ Use Case tổng quát}
+Hình~\ref{fig:usecase} mô tả sơ đồ Use Case tổng quát giữa hai tác nhân và các ca sử dụng được cài đặt thực tế trong hệ thống.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=0.8cm and 1.1cm,
-  box/.style={rectangle, rounded corners=3pt, draw=dauNavy, fill=dauGrayBg, text width=2.55cm, align=center, minimum height=0.95cm, font=\scriptsize},
-  srv/.style={rectangle, rounded corners=3pt, draw=dauRed, fill=dauWarnBg, text width=3.1cm, align=center, minimum height=1.1cm, font=\scriptsize\bfseries},
-  data/.style={rectangle, rounded corners=3pt, draw=dauGreenBar, fill=dauGreenBg, text width=2.85cm, align=center, minimum height=0.95cm, font=\scriptsize},
+  node distance=0.55cm and 1.2cm,
+  uc/.style={ellipse, draw=dauNavy, fill=dauGrayBg, minimum width=3.4cm, minimum height=0.72cm, align=center, font=\scriptsize},
+  actor/.style={rectangle, rounded corners=3pt, draw=dauRed, fill=dauWarnBg, text width=2.3cm, align=center, minimum height=0.9cm, font=\scriptsize\bfseries},
+  arr/.style={-{Stealth[length=2mm]}, thick, dauNavy}
+]
+  \node[actor] (gv) {Giảng viên\\(\texttt{Client TCP})};
+  \node[actor, right=8.3cm of gv] (bg) {Hệ thống nền\\(\texttt{ScheduledExecutor})};
+
+  \node[uc, right=1.3cm of gv, yshift=2.0cm] (u1) {Nhập điểm thành phần (\texttt{NHAP})};
+  \node[uc, below=0.32cm of u1] (u2) {Thêm/cập nhật SV \& HP (\texttt{THEM})};
+  \node[uc, below=0.32cm of u2] (u3) {Tra cứu điểm \& cảnh báo (\texttt{XEM})};
+  \node[uc, below=0.32cm of u3] (u4) {Xem Top 3 \& Thống kê (\texttt{TOP/THONGKE})};
+  \node[uc, below=0.32cm of u4] (u5) {Xuất bảng điểm CSV (\texttt{CSV})};
+  \node[uc, below=0.32cm of u5] (u6) {Cập nhật cache GPA \& Lưu tệp định kỳ};
+
+  \draw[draw=dauRed, dashed, rounded corners=6pt]
+    ($(u1.north west)+(-0.4cm,0.3cm)$) rectangle ($(u6.south east)+(0.4cm,-0.3cm)$);
+  \node[above, font=\scriptsize\bfseries\color{dauRed}] at ($(u1.north)+(0,0.32cm)$) {Hệ thống Quản lý Điểm Khoa (Đ02)};
+
+  \draw[arr] (gv) -- (u1.west);
+  \draw[arr] (gv) -- (u2.west);
+  \draw[arr] (gv) -- (u3.west);
+  \draw[arr] (gv) -- (u4.west);
+  \draw[arr] (gv) -- (u5.west);
+  \draw[arr] (bg) -- (u6.east);
+  \draw[arr] (bg) -- (u5.east);
+\end{tikzpicture}
+\caption{Sơ đồ Use Case tổng quát của hệ thống Quản lý điểm Đ02.}
+\label{fig:usecase}
+\end{figure}
+
+Hình~\ref{fig:usecase} thể hiện ranh giới hệ thống Đ02 và hai nhóm tác nhân tương tác. Tác nhân bên trái (\textit{Giảng viên}) khởi tạo kết nối TCP để gọi 5 nhóm nghiệp vụ tương tác trực tiếp, còn tác nhân bên phải (\textit{Hệ thống nền}) vận hành tự động chu kỳ 5 giây để đồng bộ cache GPA và ghi bền vững dữ liệu CSV ra ổ đĩa mà không cần sự can thiệp của người dùng.
+
+\section{Đặc tả các Use Case quan trọng}
+Bảng~\ref{tab:usecase-spec} đặc tả chi tiết luồng chính và ngoại lệ của ba Use Case trọng yếu nhất trong hệ thống.
+
+\begin{table}[htbp]
+\centering
+\caption{Đặc tả các Use Case quan trọng của hệ thống.}
+\label{tab:usecase-spec}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.5cm}p{2.3cm}X@{}}
+\toprule
+\textbf{\color{dauRed}Use Case} & \textbf{\color{dauRed}Tác nhân} & \textbf{\color{dauRed}Luồng xử lý chính và luồng ngoại lệ} \\
+\midrule
+UC01: Nhập điểm (\texttt{NHAP}) & Giảng viên & Client gửi \texttt{NHAP <maSV> <maHP> <hocKy> <cc> <gk> <ck>}. Server tạo \texttt{Diem}, lấy \texttt{ReentrantLock} theo \texttt{maLop}, ghi mới hoặc ghi đè cùng \texttt{(maHP, hocKy)}, tính lại GPA tích lũy, kiểm tra cảnh báo \texttt{Optional} và trả \texttt{OK|...}. Nếu sai số hoặc không tìm thấy SV/HP thì trả \texttt{ERR|...}. \\
+UC02: Xem \& Cảnh báo (\texttt{XEM}) & Giảng viên & Client gửi \texttt{XEM SV <maSV>} (hoặc \texttt{XEM LOP}, \texttt{XEM ALL}). Server đọc an toàn bản sao điểm dưới khóa lớp, tính GPA, xếp loại \texttt{HocLuc}, kiểm tra 2 kỳ liên tiếp $< 5{,}0$ và in kèm chi tiết từng môn trước dấu \texttt{<<END>>}. \\
+UC03: Top 3 \& Thống kê (\texttt{TOP}) & Giảng viên & Client gửi \texttt{TOP}, \texttt{TOP ALL} hoặc \texttt{TOP <maLop>}. Server nhóm sinh viên theo lớp, tính GPA trung bình mỗi lớp bằng \texttt{groupingBy + averagingDouble}, sắp giảm dần theo GPA (phụ theo \texttt{maSV}) và trả tối đa 3 sinh viên đầu mỗi lớp. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Thông qua Bảng~\ref{tab:usecase-spec}, người đọc có thể theo dõi đầy đủ điều kiện đầu vào, bước xử lý ở tầng kho/nghiệp vụ và phản hồi ngoại lệ của các kịch bản thường dùng nhất khi vận hành chương trình.
+
+\section{Kiến trúc tổng thể Client--Server}
+Hệ thống áp dụng kiến trúc Client--Server 5 tầng kết hợp xử lý song song qua TCP Socket như minh họa ở Hình~\ref{fig:arch}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm and 1.0cm,
+  box/.style={rectangle, rounded corners=3pt, draw=dauNavy, fill=dauGrayBg, text width=2.5cm, align=center, minimum height=0.92cm, font=\scriptsize},
+  srv/.style={rectangle, rounded corners=3pt, draw=dauRed, fill=dauWarnBg, text width=3.15cm, align=center, minimum height=1.1cm, font=\scriptsize\bfseries},
+  data/.style={rectangle, rounded corners=3pt, draw=dauGreenBar, fill=dauGreenBg, text width=2.9cm, align=center, minimum height=0.95cm, font=\scriptsize},
   arr/.style={-{Stealth[length=2.2mm]}, thick, dauNavy}
 ]
   \node[box] (c1) {\textbf{MayKhach 1}\\(Giảng viên K21A)};
   \node[box, below=0.35cm of c1] (c2) {\textbf{MayKhach 2}\\(Giảng viên K21A)};
   \node[box, below=0.35cm of c2] (c3) {\textbf{MayKhach 3}\\(Giảng viên K21B)};
 
-  \node[srv, right=1.3cm of c2] (pool) {MayChuDiem\\(\texttt{ServerSocket} +\\ \texttt{ExecutorService})};
-  \node[srv, right=1.1cm of pool] (svc) {BoXuLyLenh \& NghiepVu\\(\texttt{ReentrantLock} theo lớp)};
+  \node[srv, right=1.2cm of c2] (pool) {MayChuDiem\\(\texttt{ServerSocket:5000}\\+ Pool 20 luồng)};
+  \node[srv, right=1.0cm of pool] (svc) {BoXuLyLenh \& NghiepVu\\(\texttt{ReentrantLock} theo lớp)};
 
-  \node[data, above right=0.35cm and 0.95cm of svc] (mem) {\texttt{KhoDuLieuDiem}\\(\texttt{ConcurrentHashMap})};
-  \node[data, below right=0.35cm and 0.95cm of svc] (bg) {\texttt{TacVuNenService}\\Lưu CSV trong \texttt{data/}};
+  \node[data, above right=0.35cm and 0.9cm of svc] (mem) {\texttt{KhoDuLieuDiem}\\(\texttt{ConcurrentHashMap})};
+  \node[data, below right=0.35cm and 0.9cm of svc] (bg) {\texttt{TacVuNenService}\\Lưu CSV trong \texttt{data/}};
 
   \draw[arr] (c1.east) -- node[above, sloped, font=\tiny]{TCP} (pool.west);
   \draw[arr] (c2.east) -- node[above, font=\tiny]{TCP} (pool.west);
   \draw[arr] (c3.east) -- node[below, sloped, font=\tiny]{TCP} (pool.west);
-  \draw[arr] (pool.east) -- node[above, font=\tiny]{Lệnh} (svc.west);
+  \draw[arr] (pool.east) -- node[above, font=\tiny]{Dòng lệnh} (svc.west);
   \draw[arr] (svc.east) -- (mem.west);
   \draw[arr] (bg.west) -- (svc.east);
   \draw[arr, dashed, dauGreenBar] (mem.south) -- (bg.north);
@@ -422,140 +656,319 @@ Hệ thống áp dụng mô hình tập trung Client--Server qua TCP Socket như
 \label{fig:arch}
 \end{figure}
 
-\section{Sơ đồ lớp và thiết kế dữ liệu}
-Mã nguồn dưới \texttt{vn.dau.cntt.diem} được tách thành 5 gói chức năng: \texttt{model}, \texttt{luutru}, \texttt{nghiepvu}, \texttt{mang} và \texttt{giaodien} (cùng bộ kiểm thử trong \texttt{test/vn/dau/cntt/diem/}). Hình~\ref{fig:class} trình bày quan hệ giữa các lớp chính và Bảng~\ref{tab:data} mô tả chi tiết các trường dữ liệu của mô hình.
+Hình~\ref{fig:arch} cho thấy mọi kết nối TCP từ \texttt{MayKhachGiangVien} đều đi qua \texttt{ServerSocket} của \texttt{MayChuDiem} và được điều phối tới các luồng làm việc độc lập trong \texttt{ExecutorService}. Cả tầng xử lý lệnh lẫn luồng nền \texttt{TacVuNenService} cùng chia sẻ một kho dữ liệu \texttt{KhoDuLieuDiem}, trong đó các truy vấn đồng thời vào hai lớp khác nhau (\texttt{K21A} và \texttt{K21B}) không chặn chéo nhau.
+
+\section{Sơ đồ phân rã hệ thống}
+Hình~\ref{fig:decomp} trình bày sơ đồ phân rã chức năng theo 5 phân hệ cấu thành toàn bộ hệ thống.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  cls/.style={rectangle, draw=dauNavy, fill=white, text width=3.55cm, align=left, font=\scriptsize, inner sep=5pt},
-  arr/.style={-{Stealth[length=2mm]}, thick, dauRed}
+  root/.style={rectangle, rounded corners=3pt, draw=dauRed, fill=dauWarnBg, text width=4.8cm, align=center, minimum height=0.8cm, font=\scriptsize\bfseries},
+  mod/.style={rectangle, rounded corners=2pt, draw=dauNavy, fill=dauGrayBg, text width=2.45cm, align=center, minimum height=0.75cm, font=\scriptsize\bfseries},
+  leaf/.style={rectangle, draw=dauGreenBar, fill=dauGreenBg, text width=2.45cm, align=left, font=\tiny, inner sep=4pt},
+  arr/.style={-{Stealth[length=1.8mm]}, thick, dauNavy}
 ]
-  \node[cls] (sv) {\textbf{\color{dauRed}<<record>> SinhVien}\\\hline \texttt{maSV: String}\\\texttt{hoTen: String}\\\texttt{maLop: String}};
-  \node[cls, right=0.75cm of sv] (diem) {\textbf{\color{dauRed}<<record>> Diem}\\\hline \texttt{maSV, maHP, hocKy}\\\texttt{chuyenCan, giuaKy, cuoiKy}\\\hline \texttt{tinhDiemTongKet(): double}};
-  \node[cls, right=0.75cm of diem] (xl) {\textbf{\color{dauRed}<<enum>> HocLuc}\\\hline \texttt{GIOI, KHA,}\\\texttt{TRUNG\_BINH, YEU}\\\hline \texttt{tu(double), moTaChiTiet()}};
+  \node[root] (r) {Hệ thống Quản lý Điểm Khoa (Đ02)};
 
-  \node[cls, below=1.0cm of diem, text width=5.6cm] (svc) {\textbf{\color{dauNavy}KhoDuLieuDiem \& NghiepVuDiem}\\\hline \texttt{sinhVienMap, hocPhanMap: ConcurrentHashMap}\\\texttt{diemTheoSinhVien: Map<String, List<Diem>>}\\\texttt{khoaTheoLop: Map<String, ReentrantLock>}\\\hline \texttt{nhapDiem(), tinhGpaTichLuy(), layTop3MoiLop()}\\\texttt{tinhTrungBinhTheoLop(), kiemTraCanhBaoHocVu()}};
+  \node[mod, below left=0.8cm and 2.8cm of r] (m1) {1. Mô hình\\(\texttt{model})};
+  \node[mod, right=0.35cm of m1] (m2) {2. Lưu trữ\\(\texttt{luutru})};
+  \node[mod, right=0.35cm of m2] (m3) {3. Nghiệp vụ\\(\texttt{nghiepvu})};
+  \node[mod, right=0.35cm of m3] (m4) {4. Mạng TCP\\(\texttt{mang})};
+  \node[mod, right=0.35cm of m4] (m5) {5. Giao diện\\(\texttt{giaodien})};
 
-  \node[cls, left=0.75cm of svc, text width=3.35cm] (ex) {\textbf{\color{dauRed}<<exceptions>>}\\ \textbf{DuLieuKhongHopLeException}\\\textbf{KhongTimThayException}\\\hline kế thừa \texttt{RuntimeException}};
+  \node[leaf, below=0.45cm of m1] (l1) {-- \texttt{SinhVien}, \texttt{HocPhan}\\-- \texttt{Diem} (10/30/60)\\-- \texttt{HocLuc}, \texttt{Optional}\\-- Ngoại lệ miền};
+  \node[leaf, below=0.45cm of m2] (l2) {-- \texttt{Map<String, List>}\\-- Khóa theo lớp\\-- Đọc/ghi \texttt{.tmp}\\-- Xuất CSV UTF-8};
+  \node[leaf, below=0.45cm of m3] (l3) {-- GPA có trọng số\\-- \texttt{groupingBy}\\-- Top 3, Thống kê\\-- Luồng nền 5s};
+  \node[leaf, below=0.45cm of m4] (l4) {-- \texttt{ServerSocket:5000}\\-- Pool 20 luồng\\-- \texttt{BoXuLyLenh}\\-- Timeout 300s};
+  \node[leaf, below=0.45cm of m5] (l5) {-- \texttt{MayKhachGiangVien}\\-- Đọc tới \texttt{<<END>>}\\-- Phát hiện mất mạng\\-- Console UTF-8};
 
-  \node[cls, below=0.95cm of svc, text width=5.0cm] (srv) {\textbf{\color{dauNavy}MayChuDiem + XuLyKetNoiClient + BoXuLyLenh}\\\hline \texttt{pool: ExecutorService (20 luồng)}\\\texttt{tacVuNen: TacVuNenService}};
-
-  \node[cls, left=0.9cm of srv, text width=3.1cm] (cli) {\textbf{\color{dauNavy}MayKhachGiangVien}\\\hline \texttt{Socket, BufferedReader,}\\\texttt{PrintWriter (UTF-8)}};
-
-  \draw[arr] (svc) -- (sv);
-  \draw[arr] (svc) -- (diem);
-  \draw[arr] (svc) -- (xl);
-  \draw[arr, dashed] (svc) -- node[above, font=\tiny]{throws} (ex);
-  \draw[arr] (srv) -- (svc);
-  \draw[arr, <->] (cli) -- node[above, font=\tiny]{TCP} (srv);
+  \foreach \m in {m1,m2,m3,m4,m5} {
+    \draw[arr] (r.south) -- ++(0,-0.3cm) -| (\m.north);
+  }
+  \draw[arr] (m1) -- (l1);
+  \draw[arr] (m2) -- (l2);
+  \draw[arr] (m3) -- (l3);
+  \draw[arr] (m4) -- (l4);
+  \draw[arr] (m5) -- (l5);
 \end{tikzpicture}
-\caption{Sơ đồ lớp và quan hệ giữa các gói trong hệ thống Đ02.}
+\caption{Sơ đồ phân rã hệ thống theo 5 phân hệ gói.}
+\label{fig:decomp}
+\end{figure}
+
+Cách phân rã ở Hình~\ref{fig:decomp} phản ánh đúng tổ chức 5 package trong thư mục \texttt{src/vn/dau/cntt/diem/}. Mỗi phân hệ đảm nhận một nhiệm vụ độc lập giúp tách biệt hoàn toàn phần dữ liệu bất biến, phần khóa đồng bộ, phần tính toán Streams, tầng điều phối TCP và phần giao tiếp console.
+
+\section{Sơ đồ lớp UML}
+Hình~\ref{fig:class} biểu diễn sơ đồ lớp UML đầy đủ khớp 100\% tên gói, tên lớp và phương thức chính trong mã nguồn Java hiện tại.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  cls/.style={rectangle, draw=dauNavy, fill=white, text width=3.9cm, align=left, font=\tiny, inner sep=4pt},
+  arr/.style={-{Stealth[length=1.9mm]}, thick, dauRed},
+  dep/.style={-{Stealth[length=1.9mm]}, dashed, thick, dauNavy}
+]
+  \node[cls] (sv) {\textbf{\color{dauRed}<<record>> SinhVien}\\ \texttt{maSV, hoTen, maLop: String}};
+  \node[cls, right=0.55cm of sv] (hp) {\textbf{\color{dauRed}<<record>> HocPhan}\\ \texttt{maHP, tenHP: String}\\ \texttt{soTinChi: int}};
+  \node[cls, right=0.55cm of hp] (diem) {\textbf{\color{dauRed}<<record>> Diem}\\ \texttt{maSV, maHP, hocKy: String}\\ \texttt{chuyenCan, giuaKy, cuoiKy}\\[2pt]\noindent\rule{\linewidth}{0.4pt}\\[2pt] \texttt{tinhDiemTongKet(): double}};
+
+  \node[cls, below=0.65cm of sv] (xl) {\textbf{\color{dauRed}<<enum>> HocLuc}\\ \texttt{GIOI, KHA, TRUNG\_BINH, YEU}\\[2pt]\noindent\rule{\linewidth}{0.4pt}\\[2pt] \texttt{tu(double), moTaChiTiet()}};
+  \node[cls, below=0.65cm of hp, text width=4.3cm] (kho) {\textbf{\color{dauNavy}KhoDuLieuDiem}\\ \texttt{- sinhVienMap: ConcurrentHashMap}\\ \texttt{- diemTheoSinhVien: Map<String, List<Diem>>}\\ \texttt{- khoaTheoLop: Map<String, ReentrantLock>}\\[2pt]\noindent\rule{\linewidth}{0.4pt}\\[2pt] \texttt{+ themSinhVien(), nhapDiem()}\\ \texttt{+ layDiemCuaSinhVien()}};
+  \node[cls, below=0.65cm of diem, text width=4.2cm] (nv) {\textbf{\color{dauNavy}NghiepVuDiem}\\ \texttt{- kho: KhoDuLieuDiem}\\ \texttt{- cacheGpaSinhVien: Map}\\[2pt]\noindent\rule{\linewidth}{0.4pt}\\[2pt] \texttt{+ tinhGpaTichLuy(), layTop3MoiLop()}\\ \texttt{+ tinhTrungBinhTheoLop()}\\ \texttt{+ kiemTraCanhBaoHocVu(): Optional}};
+
+  \node[cls, below=0.65cm of kho, text width=4.3cm] (luu) {\textbf{\color{dauNavy}LuuTruTepService}\\ \texttt{- thuMucDuLieu: Path}\\[2pt]\noindent\rule{\linewidth}{0.4pt}\\[2pt] \texttt{+ luuDuLieu(), napDuLieu()}\\ \texttt{+ xuatBangDiemCsv()}};
+  \node[cls, below=0.65cm of nv, text width=4.2cm] (nen) {\textbf{\color{dauNavy}TacVuNenService}\\ \texttt{- scheduler: ScheduledExecutorService}\\[2pt]\noindent\rule{\linewidth}{0.4pt}\\[2pt] \texttt{+ batDau(), dung(), chayMotChuKy()}};
+  \node[cls, below=0.65cm of xl, text width=3.9cm] (bo) {\textbf{\color{dauNavy}BoXuLyLenh}\\ \texttt{+ xuLy(String): KetQuaLenh}};
+
+  \node[cls, below=0.65cm of bo, text width=4.1cm] (cli) {\textbf{\color{dauNavy}MayKhachGiangVien}\\ \texttt{+ chayPhien(BufferedReader, PrintStream)}};
+  \node[cls, below=0.65cm of luu, text width=4.4cm] (srv) {\textbf{\color{dauNavy}MayChuDiem \& XuLyKetNoiClient}\\ \texttt{- pool: ExecutorService}\\[2pt]\noindent\rule{\linewidth}{0.4pt}\\[2pt] \texttt{+ khoiDong(), dung()}};
+
+  \draw[arr] (kho) -- node[right, font=\tiny]{1..*} (sv);
+  \draw[arr] (kho) -- node[above, font=\tiny]{1..*} (diem);
+  \draw[dep] (kho) -- (hp);
+  \draw[arr] (nv) -- node[above, font=\tiny]{1} (kho);
+  \draw[dep] (nv) -- (xl);
+  \draw[dep] (bo) -- (kho);
+  \draw[dep] (bo) -- (nv);
+  \draw[dep] (bo) -- (luu);
+  \draw[arr] (nen) -- (nv);
+  \draw[dep] (nen) -- (luu);
+  \draw[arr] (srv) -- (bo);
+  \draw[arr] (srv) -- (nen);
+  \draw[{Stealth[length=1.9mm]}-{Stealth[length=1.9mm]}, dashed, thick, dauNavy] (cli) -- node[above, font=\tiny]{TCP} (srv);
+\end{tikzpicture}
+\caption{Sơ đồ lớp UML chi tiết các thành phần chính trong hệ thống Đ02.}
 \label{fig:class}
 \end{figure}
 
+Trong Hình~\ref{fig:class}, quan hệ giữa các thực thể và dịch vụ được tổ chức chặt chẽ: một \texttt{KhoDuLieuDiem} quản lý tập hợp một-nhiều (\texttt{1..*}) đối tượng \texttt{SinhVien}, \texttt{HocPhan} và danh sách \texttt{Diem} theo từng mã sinh viên (\texttt{Map<String, List<Diem>>}); một sinh viên cũng có mối quan hệ một-nhiều với \texttt{Diem} theo nhiều học phần và học kỳ. Các lớp dịch vụ \texttt{NghiepVuDiem}, \texttt{TacVuNenService} và \texttt{BoXuLyLenh} giữ tham chiếu 1--1 tới \texttt{KhoDuLieuDiem}, trong khi \texttt{MayChuDiem} quản lý vòng đời của bể luồng \texttt{XuLyKetNoiClient} và luồng nền \texttt{TacVuNenService}.
+
+\section{Sơ đồ tuần tự cho các chức năng chính}
+Hình~\ref{fig:seq} mô tả trình tự trao đổi thông điệp theo thời gian khi hai máy khách gửi lệnh \texttt{NHAP} và luồng nền định kỳ chạy song song.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  part/.style={rectangle, draw=dauNavy, fill=dauGrayBg, text width=2.05cm, align=center, font=\tiny\bfseries, minimum height=0.65cm},
+  msg/.style={-{Stealth[length=1.8mm]}, thick, dauNavy},
+  ret/.style={-{Stealth[length=1.8mm]}, dashed, thick, dauGreenBar},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt}
+]
+  \node[part] (c) {MayKhach\\GiangVien};
+  \node[part, right=0.65cm of c] (xh) {XuLyKetNoi\\Client};
+  \node[part, right=0.65cm of xh] (bo) {BoXuLy\\Lenh};
+  \node[part, right=0.65cm of bo] (kho) {KhoDuLieu\\Diem};
+  \node[part, right=0.65cm of kho] (nv) {NghiepVu\\Diem};
+
+  \foreach \x in {c,xh,bo,kho,nv} {
+    \draw[dauTextGray, dashed] (\x.south) -- ++(0,-4.9cm);
+  }
+
+  \draw[msg] ($(c.south)+(0,-0.45cm)$) -- node[above, lbl]{1. \texttt{NHAP ...}} ($(xh.south)+(0,-0.45cm)$);
+  \draw[msg] ($(xh.south)+(0,-0.95cm)$) -- node[above, lbl]{2. \texttt{xuLy(dong)}} ($(bo.south)+(0,-0.95cm)$);
+  \draw[msg] ($(bo.south)+(0,-1.45cm)$) -- node[above, lbl]{3. \texttt{nhapDiem(diem)}} ($(kho.south)+(0,-1.45cm)$);
+  \node[rectangle, draw=dauRed, fill=dauWarnBg, font=\tiny, inner sep=2pt] at ($(kho.south)+(0,-2.05cm)$) {4. \texttt{lock(maLop)} $\rightarrow$ ghi $\rightarrow$ \texttt{unlock}};
+  \draw[ret] ($(kho.south)+(0,-2.65cm)$) -- node[above, lbl]{5. hoàn tất} ($(bo.south)+(0,-2.65cm)$);
+  \draw[msg] ($(bo.south)+(0,-3.15cm)$) -- node[above, lbl]{6. \texttt{tinhGpa}, \texttt{canhBao}} ($(nv.south)+(0,-3.15cm)$);
+  \draw[ret] ($(nv.south)+(0,-3.65cm)$) -- node[above, lbl]{7. GPA + \texttt{Optional}} ($(bo.south)+(0,-3.65cm)$);
+  \draw[ret] ($(bo.south)+(0,-4.15cm)$) -- node[above, lbl]{8. \texttt{KetQuaLenh}} ($(xh.south)+(0,-4.15cm)$);
+  \draw[ret] ($(xh.south)+(0,-4.65cm)$) -- node[above, lbl]{9. \texttt{OK|...} + \texttt{<<END>>}} ($(c.south)+(0,-4.65cm)$);
+\end{tikzpicture}
+\caption{Sơ đồ tuần tự luồng xử lý lệnh \texttt{NHAP} qua mạng TCP.}
+\label{fig:seq}
+\end{figure}
+
+Hình~\ref{fig:seq} làm rõ thứ tự gọi khép kín cho một yêu cầu nhập điểm: thông điệp chỉ đi vào vùng khóa lớp ở bước 4 sau khi \texttt{BoXuLyLenh} đã xác thực cú pháp và khởi tạo \texttt{Diem} hợp lệ. Ngay khi \texttt{KhoDuLieuDiem} mở khóa ở bước 5, \texttt{NghiepVuDiem} đọc lại bản sao bất biến để tính GPA, xếp loại và kiểm tra cảnh báo học vụ rồi mới gửi kết quả kèm dấu hiệu kết thúc \texttt{<<END>>} về client.
+
+\section{Thiết kế cấu trúc dữ liệu}
+Bảng~\ref{tab:data} mô tả cấu trúc các bản ghi dữ liệu bất biến và kiểu liệt kê trung tâm của tầng \texttt{model}.
+
 \begin{table}[htbp]
 \centering
-\caption{Cấu trúc các bản ghi dữ liệu cốt lõi.}
+\caption{Cấu trúc các thực thể dữ liệu cốt lõi trong tầng \texttt{model}.}
 \label{tab:data}
 \small
 \begin{tabularx}{\textwidth}{@{}llX@{}}
 \toprule
-\textbf{\color{dauRed}Đối tượng} & \textbf{\color{dauRed}Thành phần} & \textbf{\color{dauRed}Kiểu dữ liệu và ràng buộc} \\
+\textbf{\color{dauRed}Thực thể} & \textbf{\color{dauRed}Thuộc tính} & \textbf{\color{dauRed}Kiểu dữ liệu và ràng buộc kiểm tra} \\
 \midrule
-\texttt{SinhVien} & \texttt{maSV, hoTen, maLop} & \texttt{String}; chuẩn hoá \texttt{strip()}, không rỗng, không chứa dấu phân tách (\texttt{, | \textbackslash n}). \\
-\texttt{HocPhan} & \texttt{maHP, tenHP, soTinChi} & \texttt{String} không rỗng; \texttt{soTinChi} là \texttt{int} $> 0$ dùng làm trọng số GPA. \\
-\texttt{Diem} & \texttt{maSV, maHP, hocKy} & \texttt{String}; không rỗng (ví dụ \texttt{SV01}, \texttt{IT101}, \texttt{2025-1}). \\
-\texttt{Diem} & \texttt{chuyenCan, giuaKy, cuoiKy} & \texttt{double} hữu hạn $\in [0{,}0;\; 10{,}0]$; điểm tổng kết $0{,}1\cdot CC + 0{,}3\cdot GK + 0{,}6\cdot CK$. \\
-\texttt{HocLuc} & 4 bậc đánh giá & \texttt{GIOI} ($\ge 8{,}0$), \texttt{KHA} ($\ge 6{,}5$), \texttt{TRUNG\_BINH} ($\ge 5{,}0$), \texttt{YEU} ($< 5{,}0$); kèm \texttt{switch expression}. \\
+\texttt{SinhVien} & \texttt{maSV, hoTen, maLop} & \texttt{String}; \texttt{strip()}, khác \texttt{null}/rỗng, cấm ký tự \texttt{, | \textbackslash n \textbackslash r}. \\
+\texttt{HocPhan} & \texttt{maHP, tenHP, soTinChi} & \texttt{String} chuẩn hóa; \texttt{soTinChi} là \texttt{int} $> 0$ làm trọng số GPA. \\
+\texttt{Diem} & \texttt{maSV, maHP, hocKy} & \texttt{String} chuẩn hóa; khóa nhận diện cập nhật điểm là bộ \texttt{(maSV, maHP, hocKy)}. \\
+\texttt{Diem} & \texttt{chuyenCan, giuaKy, cuoiKy} & \texttt{double} hữu hạn $\in [0{,}0;\; 10{,}0]$; ĐTK $= 0{,}1\cdot CC + 0{,}3\cdot GK + 0{,}6\cdot CK$. \\
+\texttt{HocLuc} & 4 hằng số \texttt{enum} & \texttt{GIOI} ($\ge 8{,}0$), \texttt{KHA} ($\ge 6{,}5$), \texttt{TRUNG\_BINH} ($\ge 5{,}0$), \texttt{YEU} ($< 5{,}0$). \\
+\texttt{CanhBaoHocVu} & \texttt{maSV, kyTruoc, kySau, ...} & Bản ghi lưu thông tin cặp 2 kỳ liên tiếp có GPA $< \texttt{nguong}$ ($5{,}0$). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Bảng lệnh giao thức TCP tự định nghĩa}
-Giao tiếp giữa \texttt{MayKhachGiangVien} và \texttt{MayChuDiem} sử dụng giao thức văn bản UTF-8 theo từng dòng; mỗi khối phản hồi từ máy chủ bắt đầu bằng tiền tố trạng thái (\texttt{OK|} hoặc \texttt{ERR|}) và kết thúc bằng dòng đánh dấu \texttt{<<END>>} để máy khách đọc chính xác các phản hồi nhiều dòng. Chi tiết cú pháp được nêu ở Bảng~\ref{tab:protocol}.
+Dữ liệu ở Bảng~\ref{tab:data} bảo đảm mọi thực thể đi vào \texttt{KhoDuLieuDiem} đều đã hợp lệ sẵn, nhờ vậy các hàm tính toán Streams hoặc xuất CSV phía sau không phải lặp lại thao tác kiểm tra \texttt{null} hay điểm \texttt{NaN}.
+
+\section{Thiết kế giao thức giao tiếp Client--Server}
+Giao tiếp sử dụng văn bản dòng UTF-8; mỗi phản hồi bắt đầu bằng \texttt{OK|} hoặc \texttt{ERR|} và kết thúc bằng dòng riêng \texttt{<<END>>}. Chi tiết cú pháp nêu ở Bảng~\ref{tab:protocol}.
 
 \begin{table}[htbp]
 \centering
-\caption{Bảng đặc tả lệnh giao thức TCP giữa Client và Server.}
+\caption{Bảng đặc tả lệnh giao thức TCP giữa \texttt{MayKhachGiangVien} và \texttt{MayChuDiem}.}
 \label{tab:protocol}
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}p{2.3cm}p{5.1cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}p{5.1cm}X@{}}
 \toprule
 \textbf{\color{dauRed}Lệnh} & \textbf{\color{dauRed}Cú pháp gửi từ Client} & \textbf{\color{dauRed}Phản hồi từ Server (kết thúc bằng \texttt{<<END>>})} \\
 \midrule
-\texttt{NHAP} & \texttt{NHAP <maSV> <maHP> <hocKy> <cc> <gk> <ck>} & Xác nhận \texttt{OK|...} kèm ĐTK, GPA mới, xếp loại, cảnh báo học vụ nếu có; hoặc \texttt{ERR|...} nếu sai dữ liệu. \\
-\texttt{THEM SV / HP} & \texttt{THEM SV <maSV> "<hoTen>" <maLop>} hoặc \texttt{THEM HP <maHP> "<tenHP>" <soTinChi>} & Thêm hoặc cập nhật sinh viên (khóa 2 lớp theo thứ tự từ điển nếu đổi lớp) hoặc học phần. \\
-\texttt{XEM} & \texttt{XEM SV <maSV>} | \texttt{XEM LOP <maLop>} | \texttt{XEM ALL} & Thông tin sinh viên, GPA, \texttt{HocLuc}, cảnh báo học vụ (\texttt{Optional}) và bảng điểm chi tiết. \\
-\texttt{TOP} & \texttt{TOP} | \texttt{TOP ALL} | \texttt{TOP <maLop>} & Top 3 sinh viên có GPA cao nhất của từng lớp hoặc của lớp chỉ định, kèm GPA trung bình lớp. \\
-\texttt{THONGKE / STATS} & \texttt{THONGKE} hoặc \texttt{STATS} & Tổng số sinh viên và thống kê số lượng theo từng bậc \texttt{HocLuc}. \\
-\texttt{CSV} & \texttt{CSV [tenTep.csv]} | \texttt{CSV LOP <maLop> [tenTep.csv]} & Xuất bảng điểm toàn khoa hoặc từng lớp ra tệp CSV trong \texttt{data/} (chặn đường dẫn thoát ra ngoài \texttt{data/}). \\
-\texttt{HELP / THOAT} & \texttt{HELP} hoặc \texttt{THOAT} (\texttt{QUIT}/\texttt{EXIT}) & Hiển thị hướng dẫn lệnh; \texttt{THOAT} đóng phiên làm việc an toàn. \\
+\texttt{NHAP} & \texttt{NHAP <maSV> <maHP> <hocKy> <cc> <gk> <ck>} & Xác nhận \texttt{OK|...} kèm ĐTK, GPA mới, xếp loại và cảnh báo học vụ nếu có; hoặc \texttt{ERR|...}. \\
+\texttt{THEM SV / HP} & \texttt{THEM SV <maSV> "<hoTen>" <maLop>} hoặc \texttt{THEM HP <maHP> "<tenHP>" <tinChi>} & Thêm hoặc cập nhật sinh viên (đổi lớp khóa 2 lớp theo thứ tự từ điển) hoặc học phần. \\
+\texttt{XEM} & \texttt{XEM SV <maSV>} | \texttt{XEM <maSV>} | \texttt{XEM LOP <maLop>} | \texttt{XEM ALL} & Thông tin SV, GPA, \texttt{HocLuc}, cảnh báo học vụ và bảng điểm chi tiết; hoặc danh sách lớp/khoa. \\
+\texttt{TOP} & \texttt{TOP} | \texttt{TOP ALL} | \texttt{TOP <maLop>} & Top 3 sinh viên có GPA cao nhất từng lớp hoặc một lớp, kèm GPA trung bình lớp. \\
+\texttt{THONGKE / STATS} & \texttt{THONGKE} hoặc \texttt{STATS} & Tổng số sinh viên và phân bố số lượng theo từng bậc \texttt{HocLuc}. \\
+\texttt{CSV} & \texttt{CSV [tenTep.csv]} | \texttt{CSV LOP <maLop> [tenTep.csv]} & Xuất bảng điểm ra thư mục \texttt{data/} (chặn đường dẫn thoát ra ngoài \texttt{data/}). \\
+\texttt{HELP / THOAT} & \texttt{HELP} hoặc \texttt{THOAT} (\texttt{QUIT}/\texttt{EXIT}) & Hiển thị hướng dẫn cú pháp hoặc đóng phiên làm việc an toàn. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Luồng đồng bộ hoá theo lớp}
-Thay vì dùng một khoá toàn cục (gây nghẽn cổ chai toàn khoa), \texttt{KhoDuLieuDiem} duy trì bản đồ \texttt{khoaTheoLop} ánh xạ từng \texttt{maLop} tới một \texttt{ReentrantLock}. Hình~\ref{fig:lockflow} minh hoạ hai giảng viên cùng nhập điểm cho lớp \texttt{K21A} sẽ tuần tự hoá qua khoá của \texttt{K21A}, trong khi giảng viên lớp \texttt{K21B} đi qua khoá riêng và thực thi song song hoàn toàn. Nếu sinh viên bị đổi lớp trong lúc nhập điểm, \texttt{thucThiVoiKhoaSinhVien} kiểm tra lại \texttt{maLop} dưới khoá để bảo đảm luôn giữ đúng khoá lớp hiện hành.
+Nhờ ký hiệu kết thúc \texttt{<<END>>} trong Bảng~\ref{tab:protocol}, client luôn biết chính xác điểm dừng của những phản hồi nhiều dòng như \texttt{XEM ALL} hoặc \texttt{TOP}, đồng thời phát hiện ngay nếu kết nối bị ngắt giữa chừng trước khi nhận đủ bản tin.
+
+\section{Quy trình xử lý yêu cầu và cơ chế nhiều Client}
+Khi \texttt{MayChuDiem} khởi động, luồng chính chạy \texttt{vongLapAccept()} gọi \texttt{serverSocket.accept()}. Mỗi khi có một \texttt{MayKhachGiangVien} kết nối, tác vụ \texttt{XuLyKetNoiClient} được nộp vào \texttt{Executors.newFixedThreadPool(20)}. Trong luồng phục vụ riêng đó, socket được đặt \texttt{setSoTimeout(300\_000)} để tránh một máy khách treo giữ cạn luồng bể; mỗi dòng lệnh đọc qua \texttt{in.readLine()} được chuyển cho \texttt{BoXuLyLenh.xuLy(dong)} phân tích bằng \texttt{tachToken} và điều phối bằng \texttt{switch expression}.
+
+\section{Phân tích đồng bộ và khóa dữ liệu}
+Để tránh cả hai lỗi kinh điển là \textit{mất cập nhật} và \textit{khóa chết (deadlock)}, \texttt{KhoDuLieuDiem} thiết kế luồng khóa lớp như minh họa ở Hình~\ref{fig:lockflow}.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=0.45cm and 0.9cm,
-  step/.style={rectangle, rounded corners=2pt, draw=dauNavy, fill=dauGrayBg, text width=2.8cm, align=center, minimum height=0.68cm, font=\scriptsize},
-  dec/.style={diamond, aspect=2.2, draw=dauGreenBar, fill=dauGreenBg, align=center, font=\scriptsize, inner sep=1pt},
+  node distance=0.45cm and 0.85cm,
+  flowstep/.style={rectangle, rounded corners=2pt, draw=dauNavy, fill=dauGrayBg, text width=2.9cm, align=center, minimum height=0.68cm, font=\scriptsize},
+  dec/.style={diamond, aspect=2.1, draw=dauGreenBar, fill=dauGreenBg, align=center, font=\scriptsize, inner sep=1pt},
   arr/.style={-{Stealth[length=2mm]}, thick, dauRed}
 ]
-  \node[step] (req) {Nhận lệnh \texttt{NHAP}};
-  \node[step, right=of req] (val) {Tạo \texttt{Diem}\\(kiểm tra hợp lệ)};
-  \node[dec, right=of val] (lck) {Lấy \texttt{ReentrantLock}\\của \texttt{sv.maLop()}};
-  \node[step, right=of lck] (upd) {Ghi/ghi đè vào\\\texttt{diemTheoSinhVien}};
-  \node[step, below=0.55cm of upd] (rel) {\texttt{finally}: \texttt{lock.unlock()}};
+  \node[flowstep] (find) {Tra \texttt{sv = laySinhVien}\\lấy \texttt{sv.maLop()}};
+  \node[dec, right=of find] (lck) {Giành \texttt{ReentrantLock}\\của \texttt{sv.maLop()}};
+  \node[dec, right=of lck] (chk) {Kiểm tra lại\\đổi lớp?};
+  \node[flowstep, right=of chk] (upd) {Ghi/đọc điểm\\\texttt{finally}: \texttt{unlock()}};
 
-  \draw[arr] (req) -- (val);
-  \draw[arr] (val) -- node[above, font=\tiny]{hợp lệ} (lck);
-  \draw[arr] (lck) -- node[above, font=\tiny]{giữ khoá} (upd);
-  \draw[arr] (upd) -- (rel);
+  \draw[arr] (find) -- (lck);
+  \draw[arr] (lck) -- node[above, font=\tiny]{giữ khóa} (chk);
+  \draw[arr] (chk) -- node[above, font=\tiny]{khớp} (upd);
+  \draw[arr] (chk.south) -- ++(0,-0.45cm) -| node[below, pos=0.25, font=\tiny]{đổi lớp: mở khóa \& lặp lại} (find.south);
 \end{tikzpicture}
-\caption{Luồng xử lý đồng bộ theo khoá lớp khi tiếp nhận lệnh \texttt{NHAP}.}
+\caption{Lưu đồ kiểm soát khóa lớp an toàn khi đồng thời nhập điểm và đổi lớp.}
 \label{fig:lockflow}
 \end{figure}
 
+Hình~\ref{fig:lockflow} giải thích nguyên lý của phương thức \texttt{thucThiVoiKhoaSinhVien}: vì thông tin lớp của sinh viên có thể vừa thay đổi trong khoảng thời gian luồng chờ lấy khóa, việc kiểm tra lại \texttt{svHienTai.maLop().equals(sv.maLop())} sau khi vào trong \texttt{lock.lock()} bảo đảm luồng luôn giữ đúng khóa lớp hiện hành. Đồng thời, trong \texttt{themSinhVien}, nếu sinh viên đổi từ lớp cũ sang lớp mới, hai khóa được lấy theo thứ tự từ điển cố định (\texttt{compareTo <= 0}) nên không thể tạo chu trình chờ vòng gây deadlock.
+
+\section{Quy trình các nghiệp vụ chính}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Quy trình nhập điểm:} Tách 7 token $\rightarrow$ chuyển 3 điểm thực $\rightarrow$ tạo \texttt{Diem} $\rightarrow$ khóa lớp $\rightarrow$ kiểm tra học phần $\rightarrow$ ghi/ghi đè theo \texttt{(maHP, hocKy)} $\rightarrow$ mở khóa $\rightarrow$ tính GPA + \texttt{HocLuc} + kiểm tra cảnh báo 2 kỳ $\rightarrow$ trả \texttt{OK|...}.
+  \item \textbf{Quy trình thêm và xem sinh viên:} \texttt{tachToken} giữ nguyên chuỗi trong \texttt{"..."} cho họ tên có dấu cách $\rightarrow$ \texttt{themSinhVien} lưu vào \texttt{sinhVienMap}; khi \texttt{XEM}, đọc bản sao \texttt{List.copyOf} dưới khóa lớp và định dạng từng môn kèm cảnh báo.
+  \item \textbf{Quy trình xếp hạng và thống kê:} \texttt{tinhTrungBinhTheoLop} dùng \texttt{groupingBy + averagingDouble}; \texttt{layTop3MoiLop} sắp xếp giảm dần theo GPA (bằng nhau thì tăng dần theo \texttt{maSV}) rồi \texttt{limit(3)}; \texttt{thongKeXepLoai} dùng \texttt{groupingBy + counting} điền vào \texttt{EnumMap}.
+  \item \textbf{Quy trình xuất dữ liệu CSV:} Kiểm tra đường dẫn nằm trong \texttt{data/} $\rightarrow$ thu thập danh sách sắp xếp theo \texttt{maLop, maSV} $\rightarrow$ thoát chuỗi chứa dấu phẩy/ngoặc kép theo chuẩn CSV $\rightarrow$ ghi qua tệp tạm \texttt{.tmp} rồi \texttt{Files.move}.
+\end{itemize}
+
 % ----------------------------------------------------------------------------
-% CHAPTER 3: MANDATORY TECHNIQUES AND RATIONALE
+% CHƯƠNG 4. CÀI ĐẶT, KIỂM THỬ VÀ ĐÁNH GIÁ
 % ----------------------------------------------------------------------------
-\chapter{Kỹ thuật bắt buộc và lý do lựa chọn}
+\chapter{Cài đặt, kiểm thử và đánh giá}
 
 \begin{muctieuchuong}
-Chương này trình bày đầy đủ các kỹ thuật bắt buộc của đề tài Đ02 cùng lý do thiết kế và đoạn mã minh hoạ rút trực tiếp từ mã nguồn hệ thống.
+Chương trọng tâm này trình bày chi tiết môi trường thực nghiệm, cấu trúc thư mục mã nguồn, phân tích từng lớp và phương thức xử lý chính, diễn biến thực tế của từng chức năng kèm kết quả chạy thật, khung ảnh minh chứng, bộ 39 ca kiểm thử và đánh giá hiệu năng đa luồng.
 \end{muctieuchuong}
 
-\section{Record \texttt{SinhVien}, \texttt{Diem} và Ngoại lệ tự định nghĩa}
-\textbf{Lý do chọn:} Trong Java hiện đại, \texttt{record} giúp biểu diễn các đối tượng mang dữ liệu (value object) ngắn gọn, bất biến (immutable) và tự sinh sẵn \texttt{equals}, \texttt{hashCode}, \texttt{toString}~\cite{bloch2018effective}. Nhờ compact constructor kết hợp tiện ích \texttt{KiemTraDuLieu}, mọi đối tượng \texttt{SinhVien}, \texttt{HocPhan}, \texttt{Diem}, \texttt{KetQuaSinhVien} và \texttt{CanhBaoHocVu} đều tự chuẩn hoá (\texttt{strip()}), cấm ký tự phân tách và kiểm tra miền điểm $[0{,}0;\; 10{,}0]$ ngay lúc khởi tạo. Kết hợp cùng hai ngoại lệ tự định nghĩa \texttt{DuLieuKhongHopLeException} và \texttt{KhongTimThayException}, mọi lỗi nghiệp vụ được tách biệt rõ khỏi lỗi I/O mạng.
+\section{Môi trường triển khai và cấu trúc dự án}
+Toàn bộ mã nguồn được biên dịch, đóng gói và kiểm chứng trực tiếp trên máy tính thực nghiệm với thông số ghi nhận ở Bảng~\ref{tab:env}.
 
-\begin{lstlisting}[caption={Định nghĩa \texttt{record Diem} với compact constructor và tính điểm tổng kết.}]
+\begin{table}[htbp]
+\centering
+\caption{Thông số môi trường biên dịch, đóng gói và kiểm thử thực tế.}
+\label{tab:env}
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{\color{dauRed}Thành phần} & \textbf{\color{dauRed}Phiên bản / Giá trị} & \textbf{\color{dauRed}Ghi chú sử dụng thực tế} \\
+\midrule
+Hệ điều hành & Windows (PowerShell / cmd) & Hỗ trợ UTF-8 qua \texttt{chcp 65001} và \texttt{-Dstdout.encoding=UTF-8}. \\
+Java JDK & OpenJDK \texttt{21.0.13.1} LTS & Eclipse Adoptium Temurin 64-Bit Server VM; không dùng thư viện ngoài. \\
+Biên dịch \& Đóng gói & \texttt{javac}, \texttt{jar} (\texttt{donggoi.bat}) & Tạo \texttt{dist/may-chu-diem.jar} và \texttt{dist/may-khach-giang-vien.jar}. \\
+Bộ kiểm thử & Thuần Java 21 (\texttt{kiemthu.bat}) & \texttt{KiemThuTatCa} chạy 11 lớp test (\texttt{CN01Test}--\texttt{CN11SuaLoiTest}), gồm 39 ca thử. \\
+Cấu hình Server mặc định & Cổng \texttt{5000}, pool \texttt{20} luồng & Chu kỳ nền \texttt{5000 ms}, socket timeout \texttt{300.000 ms}. \\
+Số lượng Client thử nghiệm & 1--4 Client TCP song song & 2 Client đối thoại xác minh chức năng; 4 Client gửi 200 lệnh đo thông lượng. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:env} cung cấp thông tin định danh rõ ràng về môi trường thực thi. Mọi kết quả biên dịch, kiểm thử và đo thông lượng ở các mục tiếp theo đều được thu thập trực tiếp từ chính cấu hình trong bảng này.
+
+Cây thư mục dự án gồm 18 tệp mã nguồn ứng dụng trong \texttt{src/vn/dau/cntt/diem/} và 13 tệp kiểm thử trong \texttt{test/vn/dau/cntt/diem/}, được tóm tắt tại Mã nguồn~\ref{lst:tree}.
+
+\begin{lstlisting}[language=bash, caption={Cấu trúc thư mục và phân bố các gói trong dự án \texttt{detai2}.}, label={lst:tree}]
+detai2/
+|-- chay-client.bat, chay-server.bat, donggoi.bat, kiemthu.bat
+|-- data/                 (sinhvien.csv, hocphan.csv, diem.csv, bang-diem*.csv)
+|-- dist/                 (may-chu-diem.jar, may-khach-giang-vien.jar)
+|-- docs/                 (phan-tich-de-tai.md, danh-sach-chuc-nang.md, so-do/)
+|-- report/               (main.tex, refs.bib, hinh/logo-dau.png, images/demo/)
+|-- src/vn/dau/cntt/diem/
+|   |-- model/            (SinhVien, HocPhan, Diem, HocLuc, KetQuaSinhVien,
+|   |                      CanhBaoHocVu, KiemTraDuLieu, 2 Custom Exceptions)
+|   |-- luutru/           (KhoDuLieuDiem, LuuTruTepService)
+|   |-- nghiepvu/         (NghiepVuDiem, TacVuNenService)
+|   |-- mang/             (MayChuDiem, XuLyKetNoiClient, BoXuLyLenh)
+|   `-- giaodien/         (MayKhachGiangVien)
+`-- test/vn/dau/cntt/diem/ (TestHelper, CN01Test..CN11SuaLoiTest, KiemThuTatCa)
+\end{lstlisting}
+
+Mã nguồn~\ref{lst:tree} thể hiện ranh giới rõ ràng giữa mã ứng dụng (\texttt{src/}), mã kiểm thử (\texttt{test/}), tài liệu thiết kế (\texttt{docs/}), dữ liệu bền vững (\texttt{data/}) và sản phẩm đóng gói (\texttt{dist/}). Danh mục đầy đủ 18 lớp Java cùng định dạng các tệp CSV được liệt kê tại Phụ lục~\ref{app:classes}, còn các phần mã nguồn bổ sung và hướng dẫn cài đặt chạy chi tiết trình bày ở Phụ lục~\ref{app:source} và Phụ lục~\ref{app:guide}. Nhờ cấu trúc phân gói theo tầng này, kịch bản \texttt{donggoi.bat} chỉ biên dịch thư mục \texttt{src/} vào tệp JAR phát hành, không kéo theo mã kiểm thử.
+
+\section{Phân tích các lớp, phương thức trọng tâm và từng chức năng}
+
+\subsection{Tầng mô hình dữ liệu (\texttt{model}): \texttt{Diem}, \texttt{HocLuc}, \texttt{KiemTraDuLieu}}
+\textbf{Mục đích và đầu vào:} Đóng gói thông tin sinh viên, học phần, điểm thành phần và quy tắc xếp loại học lực với dữ liệu bất biến. Đầu vào gồm các chuỗi định danh/tên và bộ ba điểm thực \texttt{chuyenCan}, \texttt{giuaKy}, \texttt{cuoiKy}.
+\textbf{Lớp thực hiện và quy trình:} Lớp \texttt{KiemTraDuLieu} chuẩn hóa chuỗi bằng \texttt{strip()}, chặn ký tự phân tách \texttt{, | \textbackslash n \textbackslash r}, đồng thời dùng \texttt{Double.isFinite()} để loại trừ \texttt{NaN} và vô cực trước khi kiểm tra đoạn $[0{,}0;\; 10{,}0]$. Các \texttt{record} gọi hàm này ngay trong *compact constructor*, còn \texttt{HocLuc} cung cấp \texttt{tu(double gpa)} và \texttt{moTaChiTiet()} dùng \texttt{switch expression}~\cite{bloch2018effective}. Mã nguồn minh họa được trình bày tại Mã nguồn~\ref{lst:model}.
+
+\begin{lstlisting}[caption={Kiểm tra bất biến trong \texttt{record Diem} và xếp loại bằng \texttt{enum HocLuc}.}, label={lst:model}]
 public record Diem(
         String maSV, String maHP, String hocKy,
         double chuyenCan, double giuaKy, double cuoiKy) {
+    public static final double TRONG_SO_CHUYEN_CAN = 0.1;
+    public static final double TRONG_SO_GIUA_KY = 0.3;
+    public static final double TRONG_SO_CUOI_KY = 0.6;
     public Diem {
-        maSV = KiemTraDuLieu.chuanHoaChuoi(maSV, "Mã sinh viên");
-        maHP = KiemTraDuLieu.chuanHoaChuoi(maHP, "Mã học phần");
-        hocKy = KiemTraDuLieu.chuanHoaChuoi(hocKy, "Học kỳ");
-        chuyenCan = KiemTraDuLieu.kiemTraDiem(chuyenCan, "Điểm chuyên cần");
-        giuaKy = KiemTraDuLieu.kiemTraDiem(giuaKy, "Điểm giữa kỳ");
-        cuoiKy = KiemTraDuLieu.kiemTraDiem(cuoiKy, "Điểm cuối kỳ");
+        maSV = KiemTraDuLieu.chuanHoaChuoi(maSV, (*@\vnstr{"Mã sinh viên"}@*));
+        maHP = KiemTraDuLieu.chuanHoaChuoi(maHP, (*@\vnstr{"Mã học phần"}@*));
+        hocKy = KiemTraDuLieu.chuanHoaChuoi(hocKy, (*@\vnstr{"Học kỳ"}@*));
+        chuyenCan = KiemTraDuLieu.kiemTraDiem(chuyenCan, (*@\vnstr{"Điểm chuyên cần"}@*));
+        giuaKy = KiemTraDuLieu.kiemTraDiem(giuaKy, (*@\vnstr{"Điểm giữa kỳ"}@*));
+        cuoiKy = KiemTraDuLieu.kiemTraDiem(cuoiKy, (*@\vnstr{"Điểm cuối kỳ"}@*));
     }
     public double tinhDiemTongKet() {
-        return 0.1 * chuyenCan + 0.3 * giuaKy + 0.6 * cuoiKy;
+        return TRONG_SO_CHUYEN_CAN * chuyenCan
+                + TRONG_SO_GIUA_KY * giuaKy + TRONG_SO_CUOI_KY * cuoiKy;
     }
+}
+
+public String moTaChiTiet() {
+    return switch (this) {
+        case GIOI -> (*@\vnstr{"Giỏi (>= 8.0)"}@*);
+        case KHA -> (*@\vnstr{"Khá (6.5 - < 8.0)"}@*);
+        case TRUNG_BINH -> (*@\vnstr{"Trung bình (5.0 - < 6.5)"}@*);
+        case YEU -> (*@\vnstr{"Yếu (< 5.0)"}@*);
+    };
 }
 \end{lstlisting}
 
-\section{Cấu trúc \texttt{Map<String, List<Diem>>} và Khoá \texttt{ReentrantLock} theo lớp}
-\textbf{Lý do chọn:} Bảng điểm khoa được lưu trong \texttt{KhoDuLieuDiem} bằng \texttt{ConcurrentHashMap<String, List<Diem>>} (\texttt{diemTheoSinhVien}) kết hợp danh mục \texttt{sinhVienMap}, \texttt{hocPhanMap} và bảng khoá \texttt{khoaTheoLop}. Khi nhập điểm hoặc đọc điểm, phương thức \texttt{thucThiVoiKhoaSinhVien} lấy đúng \texttt{ReentrantLock} theo \texttt{maLop} và kiểm tra lại \texttt{maLop} sau khi giành khoá (tránh race condition nếu sinh viên vừa chuyển lớp). Khi chuyển lớp trong \texttt{themSinhVien}, hai khoá lớp cũ và mới được giành theo thứ tự từ điển cố định để loại bỏ hoàn toàn deadlock~\cite{goetz2006java}.
+Mã nguồn~\ref{lst:model} minh họa cách tận dụng tính năng Java hiện đại: mọi giá trị không hợp lệ đều bị chặn ngay từ bước khởi tạo đối tượng bằng ngoại lệ \texttt{DuLieuKhongHopLeException}, còn các hằng số trọng số được tách thành \texttt{static final} để dễ bảo trì về sau.
 
-\begin{lstlisting}[caption={Cơ chế khoá độc quyền theo \texttt{maLop} trong \texttt{KhoDuLieuDiem.nhapDiem}.}]
+\subsection{Cơ chế đồng bộ theo lớp và chức năng \texttt{NHAP}, \texttt{THEM}}
+\textbf{Mục đích và đầu vào:} Cho phép nhiều giảng viên đồng thời thêm/cập nhật sinh viên (\texttt{THEM SV}), học phần (\texttt{THEM HP}) và nhập hoặc ghi đè điểm thành phần (\texttt{NHAP <maSV> <maHP> <hocKy> <cc> <gk> <ck>}).
+\textbf{Lớp thực hiện và quy trình:} \texttt{BoXuLyLenh.tachToken()} tách chuỗi đầu vào và giữ nguyên cụm đặt trong dấu ngoặc kép \texttt{"..."}. Với \texttt{NHAP}, \texttt{KhoDuLieuDiem.nhapDiem()} gọi \texttt{thucThiVoiKhoaSinhVien()} để lấy đúng \texttt{ReentrantLock} theo \texttt{sv.maLop()}, kiểm tra học phần tồn tại, ghi đè nếu trùng \texttt{(maHP, hocKy)} hoặc thêm mới vào \texttt{List<Diem>}, rồi mở khóa trong \texttt{finally}. Cách cài đặt thực tế được trích tại Mã nguồn~\ref{lst:lock}.
+
+\begin{lstlisting}[caption={Khóa đồng thời theo từng lớp và phòng tránh đổi lớp trong \texttt{KhoDuLieuDiem}.}, label={lst:lock}]
 public void nhapDiem(Diem diem) {
+    if (diem == null) {
+        throw new DuLieuKhongHopLeException((*@\vnstr{"Bản ghi điểm không được null"}@*));
+    }
     thucThiVoiKhoaSinhVien(diem.maSV(), sv -> {
         layHocPhanBatBuoc(diem.maHP());
         List<Diem> ds = diemTheoSinhVien.computeIfAbsent(sv.maSV(), k -> new ArrayList<>());
@@ -572,217 +985,300 @@ public void nhapDiem(Diem diem) {
 }
 \end{lstlisting}
 
-\section{Enum \texttt{HocLuc} với \texttt{switch expression}}
-\textbf{Lý do chọn:} Dùng \texttt{enum HocLuc} giới hạn tập 4 bậc xếp loại (\texttt{GIOI}, \texttt{KHA}, \texttt{TRUNG\_BINH}, \texttt{YEU}) kèm ngưỡng điểm $\ge 8{,}0$, $\ge 6{,}5$, $\ge 5{,}0$, $< 5{,}0$ ngay tại thời điểm biên dịch. Phương thức \texttt{moTaChiTiet()} dùng \texttt{switch expression} (\texttt{->}) ánh xạ trực tiếp từng hằng số sang chuỗi mô tả, còn \texttt{BoXuLyLenh.xuLy} dùng \texttt{switch expression} để định tuyến lệnh mạng gọn gàng và tránh lỗi lọt nhánh.
+Trong Mã nguồn~\ref{lst:lock}, việc dùng chung hàm \texttt{thucThiVoiKhoaSinhVien} cho cả thao tác ghi (\texttt{nhapDiem}) và thao tác đọc (\texttt{layDiemCuaSinhVien}) bảo đảm không xảy ra xung đột \texttt{ConcurrentModificationException} hay mất cập nhật ngay cả khi sinh viên vừa chuyển lớp song song.
 
-\begin{lstlisting}[caption={Phân loại và mô tả \texttt{HocLuc} bằng \texttt{switch expression}.}]
-public static HocLuc tu(double gpa) {
-    KiemTraDuLieu.kiemTraDiem(gpa, "GPA");
-    if (gpa >= GIOI.nguong) return GIOI;
-    if (gpa >= KHA.nguong) return KHA;
-    if (gpa >= TRUNG_BINH.nguong) return TRUNG_BINH;
-    return YEU;
-}
+\subsection{Tính GPA, xếp hạng \texttt{TOP}, thống kê \texttt{THONGKE} và cảnh báo \texttt{Optional}}
+\textbf{Mục đích và đầu vào:} Tính GPA tích lũy theo số tín chỉ của học phần, tra cứu điểm (\texttt{XEM}), lọc Top 3 sinh viên có GPA cao nhất từng lớp (\texttt{TOP}), thống kê số lượng xếp loại toàn khoa (\texttt{THONGKE}/\texttt{STATS}) và phát hiện cảnh báo học vụ.
+\textbf{Lớp thực hiện và quy trình:} \texttt{NghiepVuDiem} dùng Streams API thực hiện \texttt{groupingBy + averagingDouble} để tính GPA trung bình lớp, \texttt{sorted(SAP\_XEP\_TOP).limit(3)} để lọc Top 3 và \texttt{groupingBy + counting} cho thống kê xếp loại. Hàm \texttt{kiemTraCanhBaoHocVu()} gom điểm theo học kỳ vào \texttt{TreeMap} rồi duyệt các cặp kỳ liền kề để trả về \texttt{Optional<CanhBaoHocVu>} (Mã nguồn~\ref{lst:streams}).
 
-public String moTaChiTiet() {
-    return switch (this) {
-        case GIOI -> "Giỏi (>= 8.0)";
-        case KHA -> "Khá (6.5 - < 8.0)";
-        case TRUNG_BINH -> "Trung bình (5.0 - < 6.5)";
-        case YEU -> "Yếu (< 5.0)";
-    };
-}
-\end{lstlisting}
-
-\section{Java Streams: \texttt{groupingBy}, \texttt{averagingDouble} và \texttt{Optional}}
-\textbf{Lý do chọn:} Trong \texttt{NghiepVuDiem}, Java Streams giúp biểu diễn mạch lạc các phép tổng hợp mà không cần vòng lặp lồng nhau~\cite{oracle2023java}:
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \texttt{Collectors.groupingBy(SinhVien::maLop, TreeMap::new, Collectors.averagingDouble(...))} tính GPA trung bình của từng lớp theo thứ tự mã lớp tăng dần.
-  \item \texttt{layTop3MoiLop()} nhóm sinh viên theo lớp, sắp xếp theo GPA giảm dần (phụ theo \texttt{maSV} khi đồng điểm) và lấy \texttt{limit(3)}.
-  \item \texttt{thongKeXepLoai()} dùng \texttt{Collectors.groupingBy(KetQuaSinhVien::hocLuc, Collectors.counting())} đếm số sinh viên theo từng bậc \texttt{HocLuc}.
-  \item Ở phần mở rộng, \texttt{kiemTraCanhBaoHocVu()} gom điểm theo học kỳ vào \texttt{TreeMap<String, Double>} để duyệt 2 kỳ liên tiếp có GPA $< 5{,}0$ và trả về \texttt{Optional<CanhBaoHocVu>}.
-\end{itemize}
-
-\begin{lstlisting}[caption={Thống kê trung bình lớp và cảnh báo học vụ trả về \texttt{Optional}.}]
+\begin{lstlisting}[caption={Sử dụng Java Streams và \texttt{Optional} trong \texttt{NghiepVuDiem.java}.}, label={lst:streams}]
 public Map<String, Double> tinhTrungBinhTheoLop() {
     return kho.layTatCaSinhVien().stream()
             .collect(Collectors.groupingBy(
-                    SinhVien::maLop, TreeMap::new,
+                    SinhVien::maLop,
+                    TreeMap::new,
                     Collectors.averagingDouble(sv -> tinhGpaTichLuy(sv.maSV()))));
 }
 
 public Optional<CanhBaoHocVu> kiemTraCanhBaoHocVu(String maSV, double nguong) {
+    KiemTraDuLieu.kiemTraDiem(nguong, (*@\vnstr{"Ngưỡng cảnh báo"}@*));
     Map<String, Double> gpaTheoKy = tinhGpaTheoKy(maSV);
-    if (gpaTheoKy.size() < 2) return Optional.empty();
-    List<Map.Entry<String, Double>> dsKy = List.copyOf(gpaTheoKy.entrySet());
-    for (int i = 0; i < dsKy.size() - 1; i++) {
-        if (dsKy.get(i).getValue() < nguong && dsKy.get(i + 1).getValue() < nguong) {
+    if (gpaTheoKy.size() < 2) {
+        return Optional.empty();
+    }
+    List<Map.Entry<String, Double>> danhSachKy = List.copyOf(gpaTheoKy.entrySet());
+    for (int i = 0; i < danhSachKy.size() - 1; i++) {
+        var kyTruoc = danhSachKy.get(i);
+        var kySau = danhSachKy.get(i + 1);
+        if (kyTruoc.getValue() < nguong && kySau.getValue() < nguong) {
             return Optional.of(new CanhBaoHocVu(
-                    maSV.strip(), dsKy.get(i).getKey(), dsKy.get(i).getValue(),
-                    dsKy.get(i + 1).getKey(), dsKy.get(i + 1).getValue(), nguong));
+                    maSV.strip(), kyTruoc.getKey(), kyTruoc.getValue(),
+                    kySau.getKey(), kySau.getValue(), nguong));
         }
     }
     return Optional.empty();
 }
 \end{lstlisting}
 
-\section{\texttt{ScheduledExecutorService}, Socket đa luồng và \texttt{try-with-resources}}
-\textbf{Lý do chọn:} \texttt{TacVuNenService} dùng \texttt{ScheduledExecutorService} (\texttt{scheduleAtFixedRate}) điều phối luồng nền cập nhật cache GPA và gọi \texttt{LuuTruTepService.luuDuLieu()} định kỳ mỗi 5 giây, bọc \texttt{try-catch} trong \texttt{chayMotChuKyAnToan()} để ngoại lệ I/O tạm thời không làm ngừng lịch chạy. Phía mạng, \texttt{MayChuDiem} dùng \texttt{ServerSocket} kết hợp bể luồng \texttt{Executors.newFixedThreadPool(20)}, thiết lập \texttt{setSoTimeout(300\_000)} cho mỗi \texttt{XuLyKetNoiClient}, và bọc toàn bộ \texttt{Socket}, \texttt{BufferedReader}, \texttt{PrintWriter} trong \texttt{try-with-resources}.
+Mã nguồn~\ref{lst:streams} cho thấy việc dùng \texttt{TreeMap} bảo đảm các học kỳ được duyệt đúng thứ tự tăng dần (\texttt{2024-1} rồi tới \texttt{2024-2}), nhờ đó phân biệt chính xác hai kỳ liên tiếp dưới ngưỡng với trường hợp các kỳ xen kẽ đạt ngưỡng.
 
-\begin{lstlisting}[caption={Khởi chạy luồng nền định kỳ và chấp nhận kết nối TCP đa luồng.}]
-scheduler.scheduleAtFixedRate(this::chayMotChuKyAnToan, chuKyMs, chuKyMs, TimeUnit.MILLISECONDS);
+\subsection{Giao tiếp TCP đa luồng, luồng nền \texttt{ScheduledExecutorService} và xuất \texttt{CSV}}
+\textbf{Mục đích và đầu vào:} Chấp nhận nhiều \texttt{MayKhachGiangVien} qua TCP cổng \texttt{5000}, tự động cập nhật cache GPA và lưu tệp định kỳ mỗi 5 giây, đồng thời hỗ trợ lệnh \texttt{CSV} / \texttt{CSV LOP}.
+\textbf{Lớp thực hiện và quy trình:} \texttt{MayChuDiem} khởi động \texttt{TacVuNenService} bằng \texttt{ScheduledExecutorService} và dùng bể luồng cố định 20 luồng cho \texttt{XuLyKetNoiClient}. Mỗi phản hồi kết thúc bằng dấu \texttt{<<END>>}, còn \texttt{LuuTruTepService} xuất CSV UTF-8 qua tệp tạm \texttt{.tmp} và \texttt{Files.move} (Mã nguồn~\ref{lst:network}).
 
-while (dangChay) {
-    Socket client = serverSocket.accept();
-    if (dangChay && pool != null && !pool.isShutdown()) {
-        pool.submit(new XuLyKetNoiClient(client, boXuLyLenh, thoiGianChoClientMs));
+\begin{lstlisting}[caption={Vòng lặp phục vụ TCP đa luồng và tác vụ nền định kỳ chống chết lịch.}, label={lst:network}]
+// Trong XuLyKetNoiClient.java
+try (Socket s = socket;
+     BufferedReader in = new BufferedReader(
+             new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+     PrintWriter out = new PrintWriter(
+             new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8), true)) {
+    if (thoiGianChoMs > 0) {
+        s.setSoTimeout(thoiGianChoMs);
+    }
+    guiPhanHoi(out, List.of(
+            (*@\vnstr{"OK|Kết nối thành công tới Máy chủ Quản lý Điểm Khoa (TCP)."}@*),
+            (*@\vnstr{"Gõ HELP để xem danh sách lệnh (NHAP, THEM, XEM, TOP, THONGKE, CSV, THOAT)."}@*)));
+    String dong;
+    while ((dong = in.readLine()) != null) {
+        BoXuLyLenh.KetQuaLenh ketQua = boXuLyLenh.xuLy(dong);
+        guiPhanHoi(out, ketQua.cacDong());
+        if (ketQua.dongKetNoi()) break;
+    }
+}
+
+// Trong TacVuNenService.java
+private void chayMotChuKyAnToan() {
+    try {
+        chayMotChuKy();
+    } catch (Exception e) {
+        System.err.println((*@\vnstr{"[TacVuNen] Lỗi trong chu kỳ nền: "}@*) + e.getMessage());
     }
 }
 \end{lstlisting}
 
+Mã nguồn~\ref{lst:network} giải thích hai cơ chế bảo vệ vận hành quan trọng: \texttt{s.setSoTimeout} giải phóng luồng nếu client treo quá thời gian chờ, còn khối \texttt{try-catch} trong \texttt{chayMotChuKyAnToan} ngăn lỗi I/O tạm thời làm \texttt{ScheduledExecutorService} dừng các chu kỳ lưu tệp tiếp theo.
+
+\section{Kết quả thực nghiệm thực tế từng chức năng và minh chứng}
+Nhóm đã thực thi phiên chạy thật giữa \texttt{MayChuDiem} và nhiều \texttt{MayKhachGiangVien} qua TCP Socket thực tế trên \texttt{localhost} (sử dụng chính tệp đóng gói \texttt{dist/may-chu-diem.jar}). Kết quả đầu ra thu được nguyên văn tại Mã nguồn~\ref{lst:demo-out}.
+
+\begin{lstlisting}[language=bash, caption={Nhật ký thực tế thu được khi chạy Server và Client qua TCP Socket.}, label={lst:demo-out}]
+OK|(*@\vnstr{Kết nối thành công tới Máy chủ Quản lý Điểm Khoa (TCP).}@*)
+(*@\vnstr{Lệnh > XEM SV SV01}@*)
+OK|(*@\vnstr{Sinh viên SV01 - Nguyễn Văn An (Lớp K21A) | GPA: 8.90 | Xếp loại: Giỏi (>= 8.0)}@*)
+(*@\vnstr{Cảnh báo học vụ: Không có}@*)
+  - IT101 [2024-1]: CC=9.00, GK=8.50, CK=9.00 -> (*@\vnstr{Tổng kết}@*)=8.85
+  - IT102 [2024-2]: CC=8.50, GK=9.00, CK=9.00 -> (*@\vnstr{Tổng kết}@*)=8.95
+(*@\vnstr{Lệnh > XEM SV SV03}@*)
+OK|(*@\vnstr{Sinh viên SV03 - Lê Hoàng Cường (Lớp K21A) | GPA: 4.25 | Xếp loại: Yếu (< 5.0)}@*)
+(*@\vnstr{Cảnh báo học vụ: CẢNH BÁO HỌC VỤ [SV03]: 2 kỳ liên tiếp dưới 5.00 (2024-1: 4.15, 2024-2: 4.35)}@*)
+(*@\vnstr{Lệnh > THEM SV SV08 "Nguyễn Thị Lan" K21C}@*)
+OK|(*@\vnstr{Đã thêm/cập nhật sinh viên: SV08 - Nguyễn Thị Lan (Lớp K21C)}@*)
+(*@\vnstr{Lệnh > THEM HP IT104 "Mạng máy tính" 3}@*)
+OK|(*@\vnstr{Đã thêm/cập nhật học phần: IT104 - Mạng máy tính (3 TC)}@*)
+(*@\vnstr{Lệnh > NHAP SV08 IT104 2025-1 8.5 8.5 8.5}@*)
+OK|(*@\vnstr{Đã lưu điểm SV08 (IT104 - 2025-1): ĐTK=8.50 | GPA tích lũy=8.50 (Giỏi)}@*)
+(*@\vnstr{Lệnh > NHAP SV01 IT101 2025-1 11 8 8}@*)
+ERR|(*@\vnstr{Điểm chuyên cần phải nằm trong [0.0, 10.0], nhận được: 11.0}@*)
+(*@\vnstr{Lệnh > NHAP SV01 IT101 2025-1 abc 8 8}@*)
+ERR|(*@\vnstr{Giá trị điểm chuyên cần phải là số thực, nhận được: abc}@*)
+(*@\vnstr{Lệnh > XEM SV SV999}@*)
+ERR|(*@\vnstr{Không tìm thấy sinh viên: SV999}@*)
+(*@\vnstr{Lệnh > TOP}@*)
+OK|(*@\vnstr{Top 3 sinh viên có GPA cao nhất mỗi lớp:}@*)
+(*@\vnstr{Lớp K21A (GPA TB lớp: 7.07):}@*)
+  #1 SV01 - (*@\vnstr{Nguyễn Văn An}@*) | GPA: 8.90 | (*@\vnstr{Giỏi}@*)
+  #2 SV02 - (*@\vnstr{Trần Thị Bình}@*) | GPA: 7.85 | (*@\vnstr{Khá}@*)
+  #3 SV04 - (*@\vnstr{Phạm Minh Dũng}@*) | GPA: 7.30 | (*@\vnstr{Khá}@*)
+(*@\vnstr{Lớp K21B (GPA TB lớp: 7.82):}@*)
+  #1 SV05 - (*@\vnstr{Võ Thị Em}@*) | GPA: 9.35 | (*@\vnstr{Giỏi}@*)
+  #2 SV06 - (*@\vnstr{Đặng Quốc Khánh}@*) | GPA: 7.65 | (*@\vnstr{Khá}@*)
+  #3 SV07 - (*@\vnstr{Hoàng Lan Anh}@*) | GPA: 6.45 | (*@\vnstr{Trung bình}@*)
+(*@\vnstr{Lớp K21C (GPA TB lớp: 8.50):}@*)
+  #1 SV08 - (*@\vnstr{Nguyễn Thị Lan}@*) | GPA: 8.50 | (*@\vnstr{Giỏi}@*)
+(*@\vnstr{Lệnh > THONGKE}@*)
+OK|(*@\vnstr{Thống kê xếp loại toàn khoa (Tổng số SV: 8):}@*)
+  - (*@\vnstr{Giỏi (>= 8.0)}@*): 3 (*@\vnstr{sinh viên}@*)
+  - (*@\vnstr{Khá (6.5 - < 8.0)}@*): 3 (*@\vnstr{sinh viên}@*)
+  - (*@\vnstr{Trung bình (5.0 - < 6.5)}@*): 1 (*@\vnstr{sinh viên}@*)
+  - (*@\vnstr{Yếu (< 5.0)}@*): 1 (*@\vnstr{sinh viên}@*)
+\end{lstlisting}
+
+Mã nguồn~\ref{lst:demo-out} chứng minh toàn bộ các lệnh từ \texttt{NHAP}, \texttt{THEM SV/HP}, \texttt{XEM SV} (gồm cả cảnh báo học vụ \texttt{SV03}), \texttt{TOP}, \texttt{THONGKE} đến bắt lỗi ngoài biên (\texttt{11.0}, \texttt{abc}, \texttt{SV999}) đều vận hành chính xác qua TCP thực tế.
+
+Khi chạy thêm kịch bản 2 Client song song (Client A gửi \texttt{NHAP SV02 IT102 2024-2 8.5 9.0 9.0} và Client B gửi \texttt{NHAP SV06 IT103 2024-2 9.0 9.0 9.5}), cả hai cùng nhận phản hồi \texttt{OK|} ngay lập tức (GPA của \texttt{SV02} tăng lên \texttt{8.40}, GPA của \texttt{SV06} tăng lên \texttt{8.31} và GPA trung bình lớp \texttt{K21B} cập nhật thành \texttt{8.04}). Sau lệnh \texttt{CSV} và \texttt{CSV LOP K21A}, tệp \texttt{bang-diem.csv} thực tế sinh ra đúng tiêu đề \texttt{MaSV,HoTen,MaLop,GPA,XepLoai,CanhBaoHocVu} cùng 8 dòng sinh viên (dữ liệu cảnh báo của \texttt{SV03} có dấu phẩy được tự động bao trong dấu ngoặc kép hợp chuẩn CSV).
+
 \begin{ghinho}
-Sự kết hợp giữa \texttt{ConcurrentHashMap} và \texttt{ReentrantLock} theo từng \texttt{maLop} (kèm cơ chế giành 2 khoá theo thứ tự từ điển khi đổi lớp) giúp ghi điểm song song ở các lớp khác nhau, không mất cập nhật trong cùng lớp và không bao giờ xảy ra deadlock.
+Ba ảnh minh chứng ở Hình~\ref{fig:demo-nhomA}, Hình~\ref{fig:demo-nhomB} và Hình~\ref{fig:demo-nhomC} đều là ảnh chụp trực tiếp từ các cửa sổ dòng lệnh Windows (\texttt{conhost.exe}) đang thực thi thật bộ kiểm thử \texttt{kiemthu.bat}, máy chủ \texttt{may-chu-diem.jar} và các máy khách \texttt{may-khach-giang-vien.jar} qua TCP Socket.
 \end{ghinho}
 
-% ----------------------------------------------------------------------------
-% CHAPTER 4: IMPLEMENTATION, TESTING AND MEASUREMENTS
-% ----------------------------------------------------------------------------
-\chapter{Cài đặt, kịch bản chạy thử và số đo}
+\begin{figure}[H]
+\centering
+\khunghinhdemo{images/demo/nhomA/02-bo-kiem-thu.png}{02-bo-kiem-thu.png}{Ảnh chụp thật Nhóm A: chạy \texttt{kiemthu.bat} đạt 39/39 ca kiểm thử.}{Tải tệp \texttt{AJP201\_Nhom01\_De02\_Overleaf.zip} lên Overleaf bằng New Project $\rightarrow$ Upload Project hoặc tải ảnh lên thư mục tương ứng.}
+\caption{Ảnh minh chứng Nhóm A -- Kết quả biên dịch và chạy bộ 39 ca kiểm thử tự động (\texttt{kiemthu.bat}).}
+\label{fig:demo-nhomA}
+\end{figure}
 
-\begin{muctieuchuong}
-Chương này mô tả môi trường biên dịch/đóng gói JAR, các ca kiểm thử chức năng đầu--cuối và kết quả đo thông lượng thực tế khi chạy đồng thời từ 1 đến 8 máy khách TCP.
-\end{muctieuchuong}
+Hình~\ref{fig:demo-nhomA} ghi nhận trực tiếp màn hình kết thúc của \texttt{kiemthu.bat}, hiển thị đầy đủ nhóm ca thử mạng/đồng thời (\texttt{CN07}--\texttt{CN11}), thông lượng TCP và tổng kết \texttt{39/39 test đạt, 0 lỗi}. Các ảnh tách lẻ tùy chọn của Nhóm A được liệt kê ở Phụ lục~\ref{app:anhdemo}.
 
-\section{Môi trường triển khai}
-Hệ thống được biên dịch và kiểm thử trên máy tính Windows với \textbf{OpenJDK 21} (\texttt{21.0.13.1}, không sử dụng bất kỳ thư viện ngoài nào). Khi chạy \texttt{--khoi-tao-data} hoặc bật lần đầu khi chưa có dữ liệu, hệ thống tạo 7 sinh viên thuộc 2 lớp (\texttt{K21A}, \texttt{K21B}) và 3 học phần (\texttt{IT101}, \texttt{IT102}, \texttt{IT103}) trong thư mục \texttt{data/} (kèm dữ liệu mở rộng hỗ trợ thêm trực tiếp qua lệnh \texttt{THEM SV/HP}). Toàn bộ mã nguồn được đóng gói thành hai tệp JAR thực thi trong \texttt{dist/}: \texttt{may-chu-diem.jar} và \texttt{may-khach-giang-vien.jar}.
+\begin{figure}[H]
+\centering
+\khunghinhdemo{images/demo/nhomB/01-nhap-them-xem.png}{01-nhap-them-xem.png}{Ảnh chụp thật Nhóm B: thực thi các lệnh \texttt{THEM SV}, \texttt{NHAP}, \texttt{XEM SV SV03}, lỗi biên điểm, \texttt{TOP}, \texttt{THONGKE} và \texttt{CSV}.}{Tải tệp \texttt{AJP201\_Nhom01\_De02\_Overleaf.zip} lên Overleaf bằng New Project $\rightarrow$ Upload Project hoặc tải ảnh lên thư mục tương ứng.}
+\caption{Ảnh minh chứng Nhóm B -- Thực thi đầy đủ chức năng, cảnh báo học vụ và bắt lỗi đầu vào trên Client.}
+\label{fig:demo-nhomB}
+\end{figure}
 
-\section{Kịch bản kiểm thử chức năng}
-Nhóm xây dựng bộ kiểm thử tự động thuần Java gồm 11 nhóm (\texttt{CN01Test} đến \texttt{CN11SuaLoiTest}, chạy tổng hợp qua \texttt{KiemThuTatCa} hoặc \texttt{kiemthu.bat}) với tổng cộng \textbf{39 ca kiểm thử}. Bảng~\ref{tab:testcases} tóm tắt các nhóm kiểm thử đã thực thi và đạt 100\%.
+Hình~\ref{fig:demo-nhomB} thể hiện phiên làm việc thật trên \texttt{MayKhachGiangVien}: thêm sinh viên tiếng Việt \texttt{SV08}, nhập điểm, tra cứu \texttt{SV03} hiển thị cảnh báo 2 kỳ dưới \texttt{5.00}, bắt lỗi nhập điểm \texttt{11.0}, xếp hạng \texttt{TOP K21A}, thống kê \texttt{THONGKE} và xuất \texttt{CSV}.
+
+\begin{figure}[H]
+\centering
+\khunghinhdemo{images/demo/nhomC/01-nhieu-client-song-song.png}{01-nhieu-client-song-song.png}{Ảnh chụp thật Nhóm C: 1 Server cùng 2 cửa sổ Client kết nối song song và nội dung tệp \texttt{bang-diem.csv}.}{Tải tệp \texttt{AJP201\_Nhom01\_De02\_Overleaf.zip} lên Overleaf bằng New Project $\rightarrow$ Upload Project hoặc tải ảnh lên thư mục tương ứng.}
+\caption{Ảnh minh chứng Nhóm C -- Máy chủ phục vụ 2 Client đồng thời và nội dung tệp CSV xuất ra.}
+\label{fig:demo-nhomC}
+\end{figure}
+
+Hình~\ref{fig:demo-nhomC} minh họa đồng thời ba cửa sổ chạy thật: máy chủ \texttt{MayChuDiem} lắng nghe ở góc trên trái, \texttt{Client 1} thao tác lớp \texttt{K21A} ở góc dưới trái và \texttt{Client 2} thao tác lớp \texttt{K21B} kèm in trực tiếp nội dung tệp \texttt{data/bang-diem.csv} chuẩn UTF-8 ở khung bên phải.
+
+\section{Kiểm thử tự động và đánh giá hiệu năng}
+Nhóm xây dựng 11 lớp kiểm thử thuần Java 21 chạy qua \texttt{KiemThuTatCa} (\texttt{kiemthu.bat}). Bảng~\ref{tab:testsummary} tổng hợp kết quả kiểm chứng từng nhóm chức năng (danh sách chi tiết đủ 39 ca thử được trình bày ở Phụ lục~\ref{app:testcases}).
 
 \begin{table}[htbp]
 \centering
-\caption{Tổng hợp 39 ca kiểm thử tự động trong \texttt{KiemThuTatCa} (CN01--CN11).}
-\label{tab:testcases}
+\caption{Tổng hợp kết quả chạy bộ kiểm thử tự động \texttt{KiemThuTatCa} (CN01--CN11).}
+\label{tab:testsummary}
 \small
-\begin{tabularx}{\textwidth}{@{}llXl@{}}
+\begin{tabularx}{\textwidth}{@{}llXll@{}}
 \toprule
-\textbf{\color{dauRed}Nhóm} & \textbf{\color{dauRed}Phạm vi kiểm thử} & \textbf{\color{dauRed}Các trường hợp chính và ca biên đã xác minh} & \textbf{\color{dauRed}Kết quả} \\
+\textbf{\color{dauRed}Mã nhóm} & \textbf{\color{dauRed}Chức năng} & \textbf{\color{dauRed}Dữ liệu kiểm tra \& kết quả mong đợi/thực tế} & \textbf{\color{dauRed}Số ca} & \textbf{\color{dauRed}Trạng thái} \\
 \midrule
-CN01 & Mô hình \& \texttt{HocLuc} & Kiểm tra \texttt{SinhVien}, \texttt{HocPhan}, \texttt{Diem} (10-30-60), giá trị âm/$>10$/\texttt{NaN}/\texttt{Infinity}, biên \texttt{HocLuc}. & 7/7 đạt \\
-CN02 & Kho \& \texttt{ReentrantLock} & Thêm/ghi đè cùng \texttt{(maSV, maHP, hocKy)}, khoá riêng theo lớp, nhập điểm đa luồng không mất bản ghi. & 4/4 đạt \\
-CN03--04 & Streams \& \texttt{Optional} & GPA có trọng số tín chỉ, \texttt{groupingBy + averagingDouble}, Top 3, cảnh báo 2 kỳ liên tiếp $< 5{,}0$ (bỏ qua kỳ xen kẽ). & 8/8 đạt \\
-CN05--06 & Lưu trữ CSV \& Luồng nền & Lưu/nạp UTF-8 khớp 100\%, xuất CSV, kiểm tra dòng hỏng và lịch \texttt{TacVuNenService}. & 5/5 đạt \\
-CN07--09 & Giao thức \& TCP đa luồng & Toàn bộ lệnh qua \texttt{BoXuLyLenh}, chặn path traversal, nhiều client TCP song song, ngắt kết nối đột ngột. & 7/7 đạt \\
-CN10--11 & Mở rộng \& Lỗi đồng thời & \texttt{THEM SV/HP}, \texttt{THONGKE/STATS}, \texttt{TOP ALL}, \texttt{CSV LOP}, đo thông lượng TCP, đổi lớp song song chống deadlock, \texttt{setSoTimeout}, CSV ngoặc kép. & 8/8 đạt \\
+CN01Test & Mô hình \& \texttt{HocLuc} & Chuẩn hóa \texttt{SinhVien}, \texttt{HocPhan}, \texttt{Diem}, chặn âm/$>10$/\texttt{NaN}/\texttt{Infinity}, biên \texttt{HocLuc} & 7/7 & PASS \\
+CN02Test & Kho \& \texttt{ReentrantLock} & Ghi đè cùng kỳ, lỗi SV/HP thiếu, 2 lớp 2 khóa riêng, đa luồng 0 mất bản ghi & 4/4 & PASS \\
+CN03Test & GPA, Streams \& Top 3 & Trọng số tín chỉ, \texttt{groupingBy + averagingDouble}, lớp $<3$ SV, đồng điểm, GPA theo kỳ & 4/4 & PASS \\
+CN04Test & Cảnh báo \texttt{Optional} & 0--1 kỳ và kỳ xen kẽ $\rightarrow$ \texttt{empty()}; 2 kỳ liên tiếp $<5{,}0 \rightarrow$ \texttt{CanhBaoHocVu} & 4/4 & PASS \\
+CN05Test & Lưu tệp \& CSV & Lưu/nạp UTF-8 khớp 100\%, xuất đủ cột CSV, xử lý tệp thiếu hoặc hỏng dòng & 3/3 & PASS \\
+CN06Test & Luồng nền chu kỳ & \texttt{TacVuNenService} tự tính lại GPA và lưu tệp định kỳ, dừng sạch không treo & 2/2 & PASS \\
+CN07Test & Bộ xử lý lệnh TCP & Đúng cú pháp \texttt{NHAP/XEM/TOP/CSV/HELP/THOAT}; chặn điểm chữ, path traversal & 3/3 & PASS \\
+CN08Test & Server TCP đa luồng & 4 Client TCP song song, ngắt kết nối đột ngột không làm sập client khác & 2/2 & PASS \\
+CN09Test & Client Console & \texttt{MayKhachGiangVien} gửi lệnh, bỏ qua dòng trống, báo lỗi thân thiện khi mất Server & 2/2 & PASS \\
+CN10MoRongTest & Mở rộng \& Thông lượng & \texttt{THONGKE/STATS}, \texttt{THEM SV/HP}, \texttt{TOP ALL}, \texttt{CSV LOP}, đo 200 lệnh TCP song song & 4/4 & PASS \\
+CN11SuaLoiTest & Sửa lỗi biên đồng thời & Đổi lớp song song chống deadlock, ngắt trước \texttt{<<END>>}, \texttt{setSoTimeout}, CSV ngoặc kép & 4/4 & PASS \\
+\midrule
+\multicolumn{3}{r}{\textbf{Tổng cộng toàn bộ bộ kiểm thử (\texttt{kiemthu.bat})}} & \textbf{39/39} & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Thí nghiệm đồng thời và số đo thông lượng}
-Để kiểm chứng an toàn luồng và thông lượng qua mạng TCP, ca kiểm thử trong \texttt{CN10MoRongTest} cùng các phép thử đa luồng ở \texttt{CN02Test}, \texttt{CN08Test}, \texttt{CN11SuaLoiTest} chạy nhiều luồng khách kết nối đồng thời tới \texttt{MayChuDiem} trên \texttt{localhost}. Kết quả thực đo từ lần chạy \texttt{kiemthu.bat} gần nhất được ghi nhận ở Bảng~\ref{tab:bench}.
+Bảng~\ref{tab:testsummary} xác nhận toàn bộ 39/39 ca kiểm thử trên cả dữ liệu hợp lệ, dữ liệu sai định dạng, ca biên đồng thời và kết nối TCP đều đạt trạng thái \textbf{PASS} (\texttt{0} lỗi). Riêng kết quả kiểm thử áp lực đa luồng qua mạng TCP thật tại \texttt{CN10MoRongTest} và \texttt{CN11SuaLoiTest} được ghi nhận cụ thể ở Bảng~\ref{tab:bench}.
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả kiểm thử đồng thời và thông lượng TCP thực tế của \texttt{MayChuDiem}.}
+\caption{Số liệu đo thông lượng và kiểm chứng đồng thời thực tế qua TCP.}
 \label{tab:bench}
 \small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-\textbf{\color{dauRed}Kịch bản kiểm thử} & \textbf{\color{dauRed}Số Client/Luồng} & \textbf{\color{dauRed}Tổng thao tác} & \textbf{\color{dauRed}Thời gian / Kết quả} & \textbf{\color{dauRed}Mất dữ liệu} \\
+\textbf{\color{dauRed}Kịch bản kiểm chứng} & \textbf{\color{dauRed}Số Client} & \textbf{\color{dauRed}Tổng lệnh} & \textbf{\color{dauRed}Kết quả thực đo} & \textbf{\color{dauRed}Mất dữ liệu} \\
 \midrule
-Đo thông lượng TCP (\texttt{CN10}) & 4 Client TCP & 200 lệnh \texttt{NHAP} & 22 ms ($\approx$ 9.090,9 req/s) & 0 \\
-Đa luồng cùng lớp \& khác lớp (\texttt{CN02}) & Nhiều luồng trực tiếp & Ghi đè \& thêm đồng thời & Đạt, thứ tự ổn định & 0 \\
-Nhiều Client song song + ngắt đột ngột (\texttt{CN08}) & 4 Client TCP & \texttt{NHAP}/\texttt{XEM}/\texttt{TOP}/\texttt{THOAT} & Đạt, không ảnh hưởng client khác & 0 \\
-Đổi lớp song song với \texttt{nhapDiem} (\texttt{CN11}) & Đa luồng tranh chấp & Khóa 2 lớp theo thứ tự từ điển & Đạt, không deadlock & 0 \\
+Đo thông lượng qua TCP (\texttt{CN10MoRongTest}) & 4 Client & 200 lệnh \texttt{NHAP} & 22 ms (9.090,9 req/s) & 0 \\
+Đa luồng cùng lớp \& khác lớp (\texttt{CN02Test}) & Đa luồng & Ghi đè \& thêm & Hoàn tất đúng tổng số & 0 \\
+4 Client TCP song song + ngắt đột ngột (\texttt{CN08Test}) & 4 Client & \texttt{NHAP/XEM/TOP} & Không lỗi chéo client & 0 \\
+Đổi lớp song song với \texttt{nhapDiem} (\texttt{CN11SuaLoiTest}) & Đa luồng & Đổi lớp + nhập điểm & Không deadlock & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Nhận xét kết quả đo:}
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Tính đúng đắn tuyệt đối:} Ở tất cả các kịch bản tranh chấp cùng lớp, khác lớp và đổi lớp, tổng số bản ghi điểm lưu trong \texttt{KhoDuLieuDiem} khớp 100\% với số lệnh thành công (\textbf{0 bản ghi bị mất}, \textbf{0 deadlock}).
-  \item \textbf{Hiệu năng qua TCP:} Với 4 máy khách kết nối TCP song song gửi 200 lệnh \texttt{NHAP}, máy chủ xử lý trọn vẹn trong 22 ms (đạt khoảng \textbf{9.090,9 yêu cầu/giây}), nhờ chỉ giữ khoá trên đúng lớp mục tiêu thay vì khoá toàn cục.
-\end{itemize}
+Số liệu ở Bảng~\ref{tab:bench} cho thấy ở cấu hình thực đo 4 máy khách gửi đồng thời 200 lệnh \texttt{NHAP} qua TCP trên \texttt{localhost}, hệ thống xử lý xong trong \textbf{22 ms} (đạt thông lượng \textbf{9.090,9 req/s}) mà không mất bất kỳ bản ghi nào (\texttt{Lost=0}), khẳng định hiệu quả của thiết kế khóa mịn theo lớp.
+
+\section{Đánh giá ưu điểm, hạn chế và nguyên nhân}
+\textbf{Ưu điểm:} (1) Mã nguồn thuần Java 21 chạy ổn định, đáp ứng đủ yêu cầu cốt lõi và mở rộng của Đề tài 2; (2) đồng bộ khóa lớp kết hợp khóa 2 lớp theo thứ tự từ điển ngăn cả mất cập nhật lẫn deadlock; (3) xử lý tốt các tình huống mạng biên (\texttt{setSoTimeout}, ngắt trước \texttt{<<END>>}, \texttt{BindException}); (4) có bộ 39 ca kiểm thử tự động chạy lặp lại nhanh chóng.
+
+\textbf{Hạn chế và nguyên nhân:}
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textit{Chưa có giao diện đồ họa (GUI) và xác thực tài khoản:} Nguyên nhân là phạm vi bài tập tập trung vào lõi mạng TCP đa luồng, đồng thời và Java Streams trong thời lượng học phần.
+  \item \textit{Tầng \texttt{nghiepvu} phụ thuộc trực tiếp vào lớp cụ thể của \texttt{luutru}:} Do thiết kế theo hướng gọi trực tiếp xuống tầng dưới để đơn giản hóa khởi tạo mà chưa tách qua giao diện (\textit{interface}) trung gian.
+  \item \textit{Chưa biên dịch PDF cục bộ bằng TeX:} Do máy thực nghiệm không cài sẵn bộ biên dịch \texttt{pdflatex}/MiKTeX cục bộ nên báo cáo được đóng gói thành tệp ZIP để biên dịch trực tiếp bằng \texttt{pdfLaTeX} trên Overleaf.
+\end{enumerate}
 
 % ----------------------------------------------------------------------------
-% CHAPTER 5: TASK ALLOCATION, VERSION HISTORY AND AI DECLARATION
+% CHƯƠNG 5. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 % ----------------------------------------------------------------------------
-\chapter{Phân công, lịch sử phiên bản và khai báo AI}
+\chapter{Kết luận và hướng phát triển}
 
 \begin{muctieuchuong}
-Chương này trình bày phân công nhiệm vụ giữa các thành viên trong nhóm, tóm tắt tiến độ qua lịch sử quản lý phiên bản và khai báo trung thực việc sử dụng công cụ AI.
+Chương cuối tổng kết những kết quả đạt được, đối chiếu với mục tiêu ban đầu, trình bày trung thực phân công công việc, lịch sử phiên bản, khai báo AI, bài học kinh nghiệm và định hướng phát triển tiếp theo của hệ thống.
 \end{muctieuchuong}
 
-\section{Phân công công việc}
-Bảng~\ref{tab:phancong} mô tả phần việc phụ trách và tỷ lệ đóng góp của từng thành viên trong nhóm.
+\section{Tổng kết đề tài và đối chiếu mục tiêu}
+Đề tài \textbf{Đ02 -- Quản lý điểm sinh viên một khoa} đã hoàn thành đúng mục tiêu xây dựng hệ thống Client--Server đa luồng bằng Java 21 thuần. Toàn bộ 5 mục tiêu cụ thể đặt ra ở Chương 1 đều đã đạt và được kiểm chứng: mô hình dữ liệu bất biến với \texttt{record}/\texttt{enum}, kho \texttt{Map<String, List<Diem>>} kèm \texttt{ReentrantLock} theo lớp, tính toán GPA/Top 3/Thống kê/Cảnh báo học vụ bằng Streams và \texttt{Optional}, máy chủ TCP đa luồng kèm luồng nền \texttt{ScheduledExecutorService}, cùng bộ 39 ca kiểm thử đạt 100\% và hai tệp JAR thực thi trong \texttt{dist/}. Bảng tự kiểm hoàn chỉnh và phiếu nhận xét của giảng viên hướng dẫn được đính kèm ở Phụ lục~\ref{app:checklist} và Phụ lục~\ref{app:review}.
+
+\section{Chức năng đã hoàn thành và chưa hoàn thành}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Các chức năng đã hoàn thành và xác minh:} Toàn bộ 11 nhóm chức năng từ \texttt{CN01} đến \texttt{CN11}, gồm quản lý sinh viên/học phần/điểm, khóa lớp chống deadlock, tính GPA có trọng số, xếp loại \texttt{HocLuc}, Top 3 mỗi lớp, cảnh báo học vụ 2 kỳ liên tiếp, thống kê xếp loại, xuất/nạp CSV UTF-8, luồng nền định kỳ, giao thức TCP đầy đủ lệnh (\texttt{NHAP}, \texttt{THEM}, \texttt{XEM}, \texttt{TOP}, \texttt{THONGKE}/\texttt{STATS}, \texttt{CSV}, \texttt{HELP}, \texttt{THOAT}) và đóng gói JAR.
+  \item \textbf{Phần chưa thực hiện hoặc nằm ngoài phạm vi:} Chưa xây dựng giao diện JavaFX/Swing, chưa tích hợp cơ sở dữ liệu quan hệ, chưa mã hóa TLS/xác thực tài khoản giảng viên và chưa biên dịch trực tiếp thành PDF trên máy cục bộ (do máy không cài sẵn TeX, đã đóng gói ZIP sẵn sàng biên dịch trên Overleaf; 3 ảnh minh chứng chính ở Hình~\ref{fig:demo-nhomA}, Hình~\ref{fig:demo-nhomB}, Hình~\ref{fig:demo-nhomC} đã được chụp và đính kèm).
+\end{itemize}
+
+\section{Ưu điểm và hạn chế tổng quan}
+Hệ thống có độ tin cậy cao về mặt đồng thời và xử lý dữ liệu biên (đã kiểm chứng với 39/39 test PASS và 9.090,9 req/s qua TCP), cấu trúc gói rõ ràng và tài liệu hướng dẫn đầy đủ. Tuy nhiên, trải nghiệm người dùng hiện dừng ở giao diện dòng lệnh console và việc quản lý người dùng phân quyền theo lớp vẫn cần bổ sung nếu triển khai thực tế ở quy mô lớn.
+
+\section{Phân công công việc của các thành viên}
+Để bảo đảm tính chính xác và trung thực, bảng phân công thành viên dưới đây giữ nguyên danh sách sinh viên thực hiện từ trang bìa và chừa trống phần tỷ lệ đóng góp cùng nhiệm vụ chi tiết để nhóm tự điền xác nhận trước khi nộp (Bảng~\ref{tab:phancong}).
 
 \begin{table}[htbp]
 \centering
-\caption{Bảng phân công nhiệm vụ giữa các thành viên nhóm.}
+\caption{Bảng phân công công việc của các thành viên nhóm (nhóm tự bổ sung chi tiết).}
 \label{tab:phancong}
 \small
 \begin{tabularx}{\textwidth}{@{}llXl@{}}
 \toprule
-\textbf{\color{dauRed}Thành viên} & \textbf{\color{dauRed}Vai trò} & \textbf{\color{dauRed}Phần việc phụ trách} & \textbf{\color{dauRed}Đóng góp} \\
+\textbf{\color{dauRed}Thành viên} & \textbf{\color{dauRed}Vai trò} & \textbf{\color{dauRed}Phần việc phụ trách} & \textbf{\color{dauRed}Tỷ lệ} \\
 \midrule
-\ThanhVienMot & Trưởng nhóm / Lõi & Thiết kế tầng \texttt{model} (\texttt{SinhVien}, \texttt{HocPhan}, \texttt{Diem}, \texttt{HocLuc}, ngoại lệ); cài đặt \texttt{KhoDuLieuDiem}, \texttt{NghiepVuDiem}, \texttt{LuuTruTepService} và \texttt{TacVuNenService}. & 50\% \\
-\ThanhVienHai & Mạng / Kiểm thử & Cài đặt \texttt{MayChuDiem}, \texttt{XuLyKetNoiClient}, \texttt{BoXuLyLenh}, \texttt{MayKhachGiangVien}; xây dựng 39 ca kiểm thử \texttt{CN01Test}--\texttt{CN11SuaLoiTest}, script đóng gói JAR và báo cáo. & 50\% \\
+\ThanhVienMot & \textit{[Nhóm tự điền]} & \textit{[Nhóm tự điền các lớp/chức năng phụ trách]} & \textit{[...\%]} \\
+\ThanhVienHai & \textit{[Nhóm tự điền]} & \textit{[Nhóm tự điền các lớp/chức năng phụ trách]} & \textit{[...\%]} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Lịch sử phiên bản}
-Mã nguồn và báo cáo được quản lý bằng Git tại kho lưu trữ \texttt{\DiaChiGit}. Các mốc phát triển chính theo tiến độ học phần gồm:
+Bảng~\ref{tab:phancong} là mẫu trống chuẩn để hai thành viên đối chiếu theo lịch sử commit Git thực tế của nhóm tại \texttt{\DiaChiGit} rồi điền chính xác vai trò và tỷ lệ đóng góp.
+
+\section{Lịch sử phiên bản và quá trình phát triển}
+Quá trình phát triển dự án được lưu trữ trên GitHub tại \texttt{\DiaChiGit} và ghi nhận theo các giai đoạn kỹ thuật thực tế trong tệp \texttt{docs/nhat-ky-tien-do.md} (nhóm tự bổ sung ngày thực hiện cụ thể từng mốc từ lệnh \texttt{git log} nếu giảng viên yêu cầu):
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Giai đoạn 1:} Phân tích đề Đ02 theo 6 chương slide, lập bảng chức năng (\texttt{docs/danh-sach-chuc-nang.md}) và 7 sơ đồ thiết kế Mermaid (\texttt{docs/so-do/}).
-  \item \textbf{Giai đoạn 2:} Xây dựng đầy đủ 5 gói dưới \texttt{vn.dau.cntt.diem}, hoàn thiện khóa \texttt{ReentrantLock} theo lớp, Streams thống kê, luồng nền \texttt{ScheduledExecutorService} và giao thức TCP.
-  \item \textbf{Giai đoạn 3:} Bổ sung bộ kiểm thử 39 ca (\texttt{CN01}--\texttt{CN11}), xử lý các lỗi đồng thời/timeout/CSV biên, đóng gói JAR vào \texttt{dist/} và hoàn thiện báo cáo LaTeX.
+  \item \textbf{Giai đoạn phân tích \& thiết kế:} Phân tích đề tài Đ02, lập danh sách chức năng \texttt{CN01}--\texttt{CN10} và vẽ 7 sơ đồ thiết kế Mermaid trong \texttt{docs/so-do/}. \textit{[Ngày: Nhóm tự điền]}
+  \item \textbf{Giai đoạn cài đặt \& kiểm thử TDD:} Triển khai lần lượt 5 gói trong \texttt{src/vn/dau/cntt/diem/}, bộ kiểm thử \texttt{CN01Test}--\texttt{CN11SuaLoiTest} (39 ca) và đóng gói tệp JAR. \textit{[Ngày: Nhóm tự điền]}
+  \item \textbf{Giai đoạn hoàn thiện \& hợp nhất báo cáo:} Kiểm tra lại toàn bộ mã nguồn, đồng bộ script UTF-8, chạy thực nghiệm TCP và hoàn thiện báo cáo LaTeX 5 chương. \textit{[Ngày: Nhóm tự điền]}
 \end{itemize}
 
-\section{Khai báo sử dụng công cụ AI}
-Tuân thủ quy định liêm chính học thuật của học phần AJP201, nhóm khai báo minh bạch việc sử dụng công cụ AI hỗ trợ như ở Bảng~\ref{tab:ai}.
+\section{Khai báo việc sử dụng AI}
+Tuân thủ liêm chính học thuật, nhóm khai báo minh bạch phạm vi hỗ trợ của công cụ AI trong Bảng~\ref{tab:ai}.
 
 \begin{table}[htbp]
 \centering
-\caption{Khai báo phạm vi sử dụng công cụ trí tuệ nhân tạo hỗ trợ.}
+\caption{Khai báo phạm vi sử dụng công cụ AI hỗ trợ trong đồ án.}
 \label{tab:ai}
 \small
 \begin{tabularx}{\textwidth}{@{}llX@{}}
 \toprule
-\textbf{\color{dauRed}Công cụ AI} & \textbf{\color{dauRed}Pha sử dụng} & \textbf{\color{dauRed}Nội dung hỗ trợ và phần nhóm tự thực hiện} \\
+\textbf{\color{dauRed}Công cụ AI} & \textbf{\color{dauRed}Giai đoạn} & \textbf{\color{dauRed}Phạm vi hỗ trợ và trách nhiệm của nhóm} \\
 \midrule
-Trợ lý AI lập trình & Thiết kế, Rà soát \& Kiểm thử & Hỗ trợ rà soát đối chiếu yêu cầu Đ02, phát hiện ca biên đồng thời (đổi lớp song song, \texttt{setSoTimeout}, đọc CSV thiếu header), gợi ý kịch bản test và dựng khung báo cáo LaTeX. Nhóm tự kiểm tra toàn bộ mã nguồn, chạy kiểm thử lấy số liệu thật và chịu trách nhiệm giải thích mọi phần mã khi bảo vệ. \\
+Trợ lý AI lập trình & Phân tích, Rà soát, Kiểm thử \& Trình bày báo cáo & Hỗ trợ rà soát lỗi biên đồng thời (đổi lớp song song, \texttt{setSoTimeout}, đọc CSV thiếu header), gợi ý ca kiểm thử bổ sung, tổng hợp giải thích mã nguồn và sắp xếp bố cục LaTeX 5 chương theo mẫu khoa. Mọi kết quả biên dịch, kiểm thử 39/39 ca và thực nghiệm TCP đều được chạy kiểm chứng trên mã nguồn thực tế; nhóm tự chịu trách nhiệm hiểu và giải trình toàn bộ mã nguồn khi bảo vệ. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% ----------------------------------------------------------------------------
-% CHAPTER 6: LIMITATIONS AND FUTURE WORK
-% ----------------------------------------------------------------------------
-\chapter{Hạn chế và hướng mở rộng}
+Bảng~\ref{tab:ai} thể hiện rõ AI chỉ đóng vai trò công cụ hỗ trợ rà soát và trình bày, không thay thế việc kiểm chứng kỹ thuật hay tạo dữ liệu giả.
 
-\begin{muctieuchuong}
-Chương này tổng kết những điểm còn giới hạn trong phiên bản hiện tại của hệ thống và đề xuất các hướng cải tiến cụ thể cho giai đoạn tiếp theo.
-\end{muctieuchuong}
+\section{Bài học kinh nghiệm}
+Qua quá trình thực hiện đề tài, nhóm rút ra ba kinh nghiệm thực tế quan trọng: (1) khi dùng nhiều khóa \texttt{ReentrantLock} theo lớp, luôn phải xét kịch bản đổi khóa (chuyển lớp) để thiết kế thứ tự giành khóa cố định chống deadlock; (2) với giao thức TCP dòng văn bản, cần có dấu hiệu kết thúc bản tin rõ ràng (\texttt{<<END>>}) để client xử lý an toàn cả phản hồi nhiều dòng lẫn sự cố ngắt kết nối giữa chừng; và (3) trong \texttt{ScheduledExecutorService}, luôn phải bọc \texttt{try-catch} quanh tác vụ nền để lỗi I/O không làm chết lịch chạy định kỳ.
 
-\section{Hạn chế hiện tại}
-Mặc dù hệ thống đã đáp ứng đầy đủ các yêu cầu bắt buộc và phần mở rộng của đề tài Đ02, vẫn còn một số hạn chế:
-\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Giao diện console văn bản:} Máy khách \texttt{MayKhachGiangVien} hiện hoạt động trên dòng lệnh terminal, chưa có giao diện đồ hoạ bảng biểu trực quan.
-  \item \textbf{Xác thực và phân quyền:} Giao tiếp TCP truyền văn bản thuần chưa mã hoá TLS và chưa có bước đăng nhập phân quyền giảng viên theo lớp phụ trách.
-  \item \textbf{Phụ thuộc tầng lưu trữ:} \texttt{NghiepVuDiem} và \texttt{TacVuNenService} gọi trực tiếp lớp cụ thể \texttt{KhoDuLieuDiem} và \texttt{LuuTruTepService}, chưa tách qua giao diện trung gian (interface).
-\end{enumerate}
-
-\section{Hướng mở rộng}
-Để khắc phục trực tiếp các hạn chế trên, nhóm đề xuất các hướng phát triển tiếp theo:
+\section{Hướng phát triển trong tương lai}
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item Tách \texttt{KhoDuLieuDiem} và \texttt{LuuTruTepService} thành interface để tầng \texttt{nghiepvu} hoàn toàn độc lập với hạ tầng lưu trữ khi kiểm thử đơn vị.
-  \item Bổ sung cơ chế xác thực phiên giảng viên (mã giảng viên, mật khẩu băm SHA-256) và danh sách lớp được phép nhập điểm cho mỗi tài khoản, kết hợp TLS Socket.
-  \item Nâng cấp giao diện phía Client lên JavaFX hoặc Swing để giảng viên nhập điểm dạng bảng và xem biểu đồ phân bố GPA của khoa.
+  \item Tách lớp trừu tượng (\textit{interface}) cho \texttt{KhoDuLieuDiem} và \texttt{LuuTruTepService} để tầng \texttt{nghiepvu} độc lập hoàn toàn với hạ tầng lưu trữ.
+  \item Bổ sung xác thực tài khoản giảng viên, phân quyền nhập điểm theo lớp phụ trách và mã hóa kênh truyền bằng \texttt{SSLSocket} (TLS).
+  \item Xây dựng giao diện đồ họa JavaFX phía client và kết nối thêm cơ sở dữ liệu quan hệ khi cần mở rộng quy mô toàn trường.
 \end{itemize}
 
 % ============================================================================
-% REFERENCES
+% TÀI LIỆU THAM KHẢO (KHÔNG TÍNH LÀ CHƯƠNG 6)
 % ============================================================================
 \clearpage
 \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
@@ -791,59 +1287,283 @@ Mặc dù hệ thống đã đáp ứng đầy đủ các yêu cầu bắt buộ
 \bibliography{refs}
 
 % ============================================================================
-% APPENDICES
+% PHỤ LỤC (KHÔNG TÍNH LÀ CHƯƠNG 6)
 % ============================================================================
 \appendix
-\frontchapter{Phụ lục}
 
-\section*{A. Hướng dẫn biên dịch, đóng gói JAR và chạy chương trình}
-\addcontentsline{toc}{section}{A. Hướng dẫn biên dịch, đóng gói JAR và chạy chương trình}
+\appchapter{Mã nguồn chương trình tiêu biểu}
+\label{app:source}
+Phụ lục này trích dẫn các lớp xử lý quan trọng còn lại chưa trình bày đầy đủ ở Chương 4 (toàn bộ 18 tệp Java nằm đầy đủ trong thư mục \texttt{src/vn/dau/cntt/diem/}). Mã nguồn~\ref{lst:app-luutru} minh họa quy trình ghi tệp tạm an toàn và phân tích CSV hỗ trợ ngoặc kép trong \texttt{LuuTruTepService.java}, còn Mã nguồn~\ref{lst:app-main} trình bày khởi tạo máy chủ và máy khách TCP.
 
-\begin{lstlisting}[language=bash, caption={Các lệnh chạy nhanh trên Windows bằng script hoặc dòng lệnh Java 21.}]
-# 1. Chay bo kiem thu tu dong (39 ca kiem thu CN01 - CN11)
-kiemthu.bat
+\begin{lstlisting}[caption={Ghi tệp an toàn qua \texttt{.tmp} và phân tích CSV trong \texttt{LuuTruTepService.java}.}, label={lst:app-luutru}]
+private void ghiTepAnToan(Path tepDich, List<String> cacDong) throws IOException {
+    Path thuMucCha = tepDich.getParent();
+    if (thuMucCha != null) {
+        Files.createDirectories(thuMucCha);
+    }
+    Path tepTam = tepDich.resolveSibling(tepDich.getFileName() + ".tmp");
+    try (BufferedWriter writer = Files.newBufferedWriter(tepTam, StandardCharsets.UTF_8)) {
+        for (String dong : cacDong) {
+            writer.write(dong);
+            writer.newLine();
+        }
+    }
+    Files.move(tepTam, tepDich, StandardCopyOption.REPLACE_EXISTING);
+}
 
-# 2. Bien dich va dong goi 2 file JAR vao dist/
-donggoi.bat
-
-# 3. Bat May chu TCP (cong mac dinh 5000, du lieu tai data/)
-chay-server.bat
-
-# 4. Mo mot hoac nhieu cua so Client cho giang vien
-chay-client.bat
+private String[] tachDongCsv(String dong) {
+    List<String> cot = new ArrayList<>();
+    StringBuilder boDem = new StringBuilder();
+    boolean trongNgoacKep = false;
+    for (int i = 0; i < dong.length(); i++) {
+        char c = dong.charAt(i);
+        if (c == '"') {
+            if (trongNgoacKep && i + 1 < dong.length() && dong.charAt(i + 1) == '"') {
+                boDem.append('"');
+                i++;
+            } else {
+                trongNgoacKep = !trongNgoacKep;
+            }
+        } else if (c == ',' && !trongNgoacKep) {
+            cot.add(boDem.toString());
+            boDem.setLength(0);
+        } else {
+            boDem.append(c);
+        }
+    }
+    if (trongNgoacKep) {
+        throw new DuLieuKhongHopLeException((*@\vnstr{"Dòng CSV thiếu dấu ngoặc kép đóng: "}@*) + dong);
+    }
+    cot.add(boDem.toString());
+    return cot.toArray(String[]::new);
+}
 \end{lstlisting}
 
-\section*{B. Bảng tự kiểm trước khi nộp}
-\addcontentsline{toc}{section}{B. Bảng tự kiểm trước khi nộp}
-\begin{itemize}[label=$\boxtimes$, leftmargin=1.8em, itemsep=3pt]
-  \item Mã nguồn biên dịch sạch trên OpenJDK 21, đóng gói thành công \texttt{dist/may-chu-diem.jar} và \texttt{dist/may-khach-giang-vien.jar}.
-  \item Đủ toàn bộ kỹ thuật bắt buộc của Đ02 (\texttt{record SinhVien}, \texttt{Map<String, List<Diem>>}, \texttt{groupingBy + averagingDouble}, \texttt{switch expression}, \texttt{ReentrantLock} theo lớp, \texttt{ScheduledExecutorService}, socket đa luồng) và phần mở rộng \texttt{Optional}.
-  \item Có hai ngoại lệ tự định nghĩa (\texttt{DuLieuKhongHopLeException}, \texttt{KhongTimThayException}), \texttt{try-with-resources} và bộ 39 ca kiểm thử đạt 100\%.
-  \item Mọi số đo trong Bảng~\ref{tab:testcases} và Bảng~\ref{tab:bench} trùng khớp hoàn toàn với kết quả chạy thật từ \texttt{kiemthu.bat}.
+Mã nguồn~\ref{lst:app-luutru} cho thấy lý do hệ thống không bị lỗi mất dữ liệu CSV khi ghi giữa chừng và đọc đúng cả các dòng CSV có chứa dấu phẩy bên trong dấu ngoặc kép (ví dụ thông báo cảnh báo học vụ ở tệp \texttt{bang-diem.csv}).
+
+\begin{lstlisting}[caption={Vòng lặp kết nối \texttt{MayChuDiem} và kiểm tra \texttt{<<END>>} ở \texttt{MayKhachGiangVien}.}, label={lst:app-main}]
+// Trong MayChuDiem.java
+Runtime.getRuntime().addShutdownHook(new Thread(server::dung, "may-chu-shutdown"));
+try {
+    server.khoiDong();
+} catch (BindException e) {
+    System.err.println((*@\vnstr{"Lỗi: Cổng "}@*) + port + (*@\vnstr{" đã được sử dụng bởi chương trình khác."}@*));
+    server.dung();
+    System.exit(1);
+}
+
+// Trong MayKhachGiangVien.java
+private boolean docVaInPhanHoi(BufferedReader in, PrintStream manHinh) throws IOException {
+    String dong;
+    while ((dong = in.readLine()) != null) {
+        if (MayChuDiem.DAU_KET_THUC.equals(dong)) {
+            return true;
+        }
+        manHinh.println(dong);
+    }
+    return false;
+}
+\end{lstlisting}
+
+Mã nguồn~\ref{lst:app-main} thể hiện cơ chế tắt máy chủ an toàn qua ShutdownHook (lưu dữ liệu lần cuối trước khi thoát) và cách máy khách kiểm tra đúng dấu \texttt{<<END>>} để tránh coi nhầm một lần server ngắt kết nối đột ngột là phản hồi hợp lệ.
+
+\appchapter{Hướng dẫn cài đặt, biên dịch và sử dụng}
+\label{app:guide}
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Yêu cầu môi trường:} Cài đặt Java JDK 21 trở lên (thử nghiệm chuẩn trên OpenJDK \texttt{21.0.13.1}). Các tệp \texttt{.bat} tự động tìm \texttt{java}/\texttt{javac} trong \texttt{PATH}, \texttt{JAVA\_HOME} hoặc thư mục cài đặt tiêu chuẩn của Eclipse Adoptium/Oracle JDK 21.
+  \item \textbf{Chạy kiểm thử tự động:} Tại thư mục gốc \texttt{detai2/}, chạy \texttt{kiemthu.bat} để biên dịch \texttt{src/} + \texttt{test/} vào \texttt{out/} và thực thi 39 ca thử.
+  \item \textbf{Đóng gói JAR:} Chạy \texttt{donggoi.bat} để biên dịch \texttt{src/} và tạo \texttt{dist/may-chu-diem.jar} cùng \texttt{dist/may-khach-giang-vien.jar}.
+  \item \textbf{Khởi động Server:} Chạy \texttt{chay-server.bat} (mặc định cổng \texttt{5000}) hoặc \texttt{chay-server.bat 6000}. Để tắt an toàn và lưu dữ liệu lần cuối, nhấn \texttt{Ctrl + C} trong cửa sổ Server.
+  \item \textbf{Kết nối từ Client (cùng máy hoặc máy khác cùng mạng LAN):} Chạy \texttt{chay-client.bat} (kết nối \texttt{localhost:5000}) hoặc \texttt{chay-client.bat <IP\_Server> 5000} (nếu chạy từ máy khác cần mở cổng TCP \texttt{5000} trên Windows Firewall của máy Server).
+  \item \textbf{Thao tác lệnh và kiểm tra CSV:} Gõ \texttt{HELP} để xem cú pháp, dùng \texttt{NHAP}, \texttt{THEM SV/HP}, \texttt{XEM SV/LOP/ALL}, \texttt{TOP [ALL|maLop]}, \texttt{THONGKE}/\texttt{STATS}, \texttt{CSV [LOP]} và kiểm tra các tệp xuất ra trong thư mục \texttt{data/}. Gõ \texttt{THOAT} để thoát riêng Client.
+\end{enumerate}
+
+Các lệnh khởi chạy nhanh bằng dòng lệnh chuẩn được tổng hợp tại Mã nguồn~\ref{lst:app-run}.
+
+\begin{lstlisting}[language=bash, caption={Các lệnh thực thi chuẩn bằng script Windows hoặc lệnh \texttt{java -jar}.}, label={lst:app-run}]
+# 1. Chay kiem thu toan bo he thong (39/39 ca thu)
+kiemthu.bat
+
+# 2. Dong goi lai 2 tep JAR vao dist/
+donggoi.bat
+
+# 3. Bat May chu va khoi tao du lieu mau (neu can)
+chay-server.bat --khoi-tao-data
+chay-server.bat
+
+# 4. Mo nhieu cua so Client ket noi cung may hoac qua mang LAN
+chay-client.bat
+chay-client.bat 192.168.1.15 5000
+\end{lstlisting}
+
+Mã nguồn~\ref{lst:app-run} tổng hợp đầy đủ các thao tác triển khai từ biên dịch, kiểm thử đến chạy thực tế trên nhiều máy trong mạng nội bộ.
+
+\appchapter{Bộ kiểm thử chi tiết (39 ca kiểm thử)}
+\label{app:testcases}
+Bảng~\ref{tab:all39} liệt kê đầy đủ toàn bộ 39 ca kiểm thử đã thực thi qua \texttt{kiemthu.bat} trên OpenJDK \texttt{21.0.13.1}.
+
+{\footnotesize
+\begin{longtable}{@{}p{1.2cm}p{2.3cm}p{4.1cm}p{4.3cm}p{1.1cm}@{}}
+\caption{Danh sách chi tiết 39 ca kiểm thử tự động từ CN01 đến CN11.}
+\label{tab:all39} \\
+\toprule
+\textbf{\color{dauRed}Mã} & \textbf{\color{dauRed}Chức năng} & \textbf{\color{dauRed}Dữ liệu đầu vào} & \textbf{\color{dauRed}Kết quả mong đợi \& thực tế} & \textbf{\color{dauRed}KQ} \\
+\midrule
+\endfirsthead
+\caption[]{Danh sách chi tiết 39 ca kiểm thử tự động (tiếp theo).} \\
+\toprule
+\textbf{\color{dauRed}Mã} & \textbf{\color{dauRed}Chức năng} & \textbf{\color{dauRed}Dữ liệu đầu vào} & \textbf{\color{dauRed}Kết quả mong đợi \& thực tế} & \textbf{\color{dauRed}KQ} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+TC01 & CN01: SinhVien & \texttt{" SV01 ", " Nguyễn An ", " K21A "} & Chuẩn hóa sạch khoảng trắng hai đầu & PASS \\
+TC02 & CN01: Lỗi chuỗi & \texttt{null}, \texttt{"   "}, chứa \texttt{','}, \texttt{'|'} & Ném \texttt{DuLieuKhongHopLeException} & PASS \\
+TC03 & CN01: HocPhan & \texttt{soTinChi = 3} và \texttt{0}, \texttt{-1} & Hợp lệ với $3$; ném ngoại lệ với $\le 0$ & PASS \\
+TC04 & CN01: Diem 10-30-60 & \texttt{CC=8.0, GK=7.5, CK=9.0} & \texttt{tinhDiemTongKet() == 8.45} & PASS \\
+TC05 & CN01: Biên điểm & \texttt{-0.1, 10.1, NaN, Infinity} & Đều ném \texttt{DuLieuKhongHopLeException} & PASS \\
+TC06 & CN01: Enum HocLuc & \texttt{0, 4.99, 5.0, 6.49, 6.5, 7.99, 8.0, 10} & Phân loại đúng bậc \& switch & PASS \\
+TC07 & CN01: Record/Ex & \texttt{KetQuaSinhVien}, \texttt{CanhBaoHocVu} & Lưu đúng, ném \texttt{KhongTimThayException} & PASS \\
+TC08 & CN02: Thêm/ghi đè & Nhập mới rồi nhập đè cùng \texttt{(SV,HP,HK)} & Ghi đè tại chỗ, không nhân đôi & PASS \\
+TC09 & CN02: Lỗi thiếu mã & Nhập cho SV/HP chưa tồn tại, \texttt{null} & Ném đúng ngoại lệ và nhả khóa & PASS \\
+TC10 & CN02: Khóa lớp & 2 mã lớp khác nhau \texttt{K21A}, \texttt{K21B} & Hai đối tượng \texttt{ReentrantLock} khác nhau & PASS \\
+TC11 & CN02: Đa luồng kho & Nhiều luồng cùng lớp \& khác lớp nhập & Đủ 100\% bản ghi, 0 mất dữ liệu & PASS \\
+TC12 & CN03: GPA trọng số & Môn 3 TC và 2 TC; SV chưa có điểm & Đúng trọng số tín chỉ; SV rỗng $=0{,}0$ & PASS \\
+TC13 & CN03: TB theo lớp & Sinh viên các lớp \texttt{K21A}, \texttt{K21B} & Đúng \texttt{groupingBy + averagingDouble} & PASS \\
+TC14 & CN03: Top 3 lớp & Lớp $>3$ SV, lớp $<3$ SV, đồng điểm & Lấy đúng tối đa 3 SV, phụ theo \texttt{maSV} & PASS \\
+TC15 & CN03: GPA theo kỳ & Điểm nhiều học kỳ không theo thứ tự & \texttt{TreeMap} sắp tăng dần theo kỳ & PASS \\
+TC16 & CN04: 0--1 kỳ yếu & SV chưa có điểm hoặc 1 kỳ $<5{,}0$ & Trả \texttt{Optional.empty()} & PASS \\
+TC17 & CN04: 2 kỳ liên tiếp & 2 kỳ liền kề GPA $<5{,}0$ & Trả \texttt{Optional} chứa \texttt{CanhBaoHocVu} & PASS \\
+TC18 & CN04: 3 kỳ xen kẽ & Dưới -- Đạt ($\ge 5{,}0$) -- Dưới & Không liên tiếp $\rightarrow$ \texttt{Optional.empty()} & PASS \\
+TC19 & CN04: Ngưỡng tùy & Ngưỡng tùy chỉnh, SV thiếu, ngưỡng sai & Đúng ngưỡng hoặc ném ngoại lệ đúng & PASS \\
+TC20 & CN05: Lưu/nạp UTF-8 & Lưu ra thư mục tạm rồi nạp kho mới & Khớp 100\% tiếng Việt UTF-8 & PASS \\
+TC21 & CN05: Xuất CSV & Gọi \texttt{xuatBangDiemCsv} với \texttt{SV01}, \texttt{SV02} & Đủ tiêu đề 6 cột và dữ liệu đúng & PASS \\
+TC22 & CN05: Lỗi tệp CSV & Tệp chưa tồn tại; tệp thiếu cột & Trả \texttt{false}; ném lỗi rõ dòng sai & PASS \\
+TC23 & CN06: Luồng nền & Chạy \texttt{TacVuNenService} chu kỳ ngắn & Tự cập nhật cache GPA và ghi đĩa & PASS \\
+TC24 & CN06: Vòng đời nền & Chu kỳ $\le 0$, gọi \texttt{batDau}/\texttt{dung} nhiều lần & Bắt lỗi chu kỳ, dừng sạch không treo & PASS \\
+TC25 & CN07: \texttt{NHAP} \& \texttt{XEM} & Lệnh \texttt{NHAP}, \texttt{XEM SV} qua \texttt{BoXuLyLenh} & Trả \texttt{OK|} kèm GPA và cảnh báo & PASS \\
+TC26 & CN07: \texttt{TOP/CSV/HELP} & Lệnh \texttt{TOP}, \texttt{XEM LOP}, \texttt{CSV}, \texttt{THOAT} & Trả đúng bảng định dạng và cờ đóng & PASS \\
+TC27 & CN07: Biên lệnh & Lệnh rỗng, điểm \texttt{abc}, \texttt{CSV ../x.csv} & Trả \texttt{ERR|...}, chặn path traversal & PASS \\
+TC28 & CN08: TCP đa luồng & 4 Client TCP song song qua \texttt{Socket} & Tất cả nhận \texttt{OK|}, \texttt{TOP}/\texttt{XEM} đúng & PASS \\
+TC29 & CN08: Ngắt đột ngột & 1 Client đóng socket không gửi \texttt{THOAT} & Server và các Client khác chạy bình thường & PASS \\
+TC30 & CN09: Client chạy & Luồng nhập \texttt{NHAP}, dòng trống, \texttt{TOP}, \texttt{THOAT} & Bỏ qua dòng trống, hiển thị đầy đủ & PASS \\
+TC31 & CN09: Server tắt & Client kết nối tới cổng chưa mở Server & Thông báo tiếng Việt thân thiện, không sập & PASS \\
+TC32 & CN10: Thống kê & 4 SV thuộc 4 bậc \texttt{HocLuc} & \texttt{thongKeXepLoai()} đếm đúng $1/1/1/1$ & PASS \\
+TC33 & CN10: \texttt{THEM/STATS/ALL} & \texttt{THEM SV/HP} ngoặc kép, \texttt{STATS}, \texttt{TOP ALL} & Hoạt động đúng, bắt thiếu ngoặc kép & PASS \\
+TC34 & CN10: \texttt{CSV LOP} & \texttt{CSV LOP K21A} và lớp không tồn tại & Chỉ xuất SV \texttt{K21A}; lớp thiếu báo lỗi & PASS \\
+TC35 & CN10: Thông lượng TCP & 4 Client $\times$ 50 lệnh \texttt{NHAP} song song & 200/200 OK trong 22 ms (9.090,9 req/s) & PASS \\
+TC36 & CN11: Đổi lớp & Đổi lớp song song với \texttt{nhapDiem} & Khóa 2 lớp theo thứ tự từ điển, 0 deadlock & PASS \\
+TC37 & CN11: Đứt giữa chừng & Server ngắt trước \texttt{<<END>>} & Client phát hiện đứt kết nối ngay & PASS \\
+TC38 & CN11: \texttt{setSoTimeout} & Client mở kết nối treo quá \texttt{150 ms} & Server tự đóng socket treo, nhả luồng & PASS \\
+TC39 & CN11: CSV biên & Tệp không header + giá trị ngoặc kép & Không mất dòng 1, giữ nguyên dấu ngoặc & PASS \\
+\end{longtable}
+}
+
+Bảng~\ref{tab:all39} ghi nhận kết quả xác minh toàn diện trên cả 39 kịch bản thực tế, chứng minh không có ca kiểm thử nào bị bỏ qua hoặc nới lỏng điều kiện kiểm tra.
+
+\appchapter{Danh mục khung ảnh minh chứng thực tế}
+\label{app:anhdemo}
+Bảng~\ref{tab:anhdemo} tổng hợp đầy đủ danh mục tên tệp ảnh cần đặt trong \texttt{report/images/demo/} để hoàn chỉnh toàn bộ minh chứng hình ảnh khi biên dịch báo cáo PDF trên Overleaf.
+
+\begin{table}[htbp]
+\centering
+\caption{Danh mục các tệp ảnh chụp thật cần thu thập trong \texttt{images/demo/}.}
+\label{tab:anhdemo}
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{\color{dauRed}Nhóm} & \textbf{\color{dauRed}Đường dẫn tệp ảnh} & \textbf{\color{dauRed}Nội dung cần chụp trên màn hình thật} \\
+\midrule
+Nhóm A & \texttt{images/demo/nhomA/01-bien-dich-dong-goi.png} & Kết quả chạy \texttt{donggoi.bat} tạo 2 tệp JAR (tùy chọn bổ sung). \\
+Nhóm A & \texttt{images/demo/nhomA/02-bo-kiem-thu.png} & \textbf{Đã chụp (Hình~\ref{fig:demo-nhomA}):} Kết quả chạy \texttt{kiemthu.bat} đạt 39/39 test. \\
+Nhóm A & \texttt{images/demo/nhomA/03-server-client-ket-noi.png} & Cửa sổ \texttt{chay-server.bat} và \texttt{chay-client.bat} kết nối cổng 5000 (tùy chọn). \\
+Nhóm B & \texttt{images/demo/nhomB/01-nhap-them-xem.png} & \textbf{Đã chụp (Hình~\ref{fig:demo-nhomB}):} Lệnh \texttt{THEM SV}, \texttt{NHAP}, \texttt{XEM SV03}, lỗi biên, \texttt{TOP}, \texttt{THONGKE}, \texttt{CSV}. \\
+Nhóm B & \texttt{images/demo/nhomB/02-canh-bao-hoc-vu.png} & Ảnh tách riêng lệnh \texttt{XEM SV SV03} (tùy chọn; đã thể hiện ở Hình~\ref{fig:demo-nhomB}). \\
+Nhóm B & \texttt{images/demo/nhomB/03-top-thongke-csv.png} & Ảnh tách riêng \texttt{TOP/THONGKE/CSV} (tùy chọn; đã thể hiện ở Hình~\ref{fig:demo-nhomB}). \\
+Nhóm B & \texttt{images/demo/nhomB/04-xu-ly-loi-dau-vao.png} & Ảnh tách riêng các trường hợp \texttt{ERR|} (tùy chọn; đã thể hiện ở Hình~\ref{fig:demo-nhomB}). \\
+Nhóm C & \texttt{images/demo/nhomC/01-nhieu-client-song-song.png} & \textbf{Đã chụp (Hình~\ref{fig:demo-nhomC}):} 1 Server + 2 Client song song + nội dung \texttt{bang-diem.csv}. \\
+Nhóm C & \texttt{images/demo/nhomC/02-tep-csv-trong-data.png} & Ảnh chụp thư mục \texttt{data/} trong Explorer (tùy chọn). \\
+Nhóm C & \texttt{images/demo/nhomC/03-noi-dung-bang-diem-csv.png} & Ảnh tách riêng mở tệp \texttt{data/bang-diem.csv} (tùy chọn; đã thể hiện ở Hình~\ref{fig:demo-nhomC}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Người dùng chỉ cần mở các cửa sổ lệnh tương ứng, chụp màn hình rõ chữ và lưu đúng đường dẫn liệt kê trong Bảng~\ref{tab:anhdemo} vào thư mục \texttt{report/images/demo/}.
+
+\appchapter{Danh mục 18 lớp Java và định dạng tệp CSV}
+\label{app:classes}
+Bảng~\ref{tab:all-classes} tóm tắt vai trò của toàn bộ 18 lớp Java trong thư mục \texttt{src/vn/dau/cntt/diem/}.
+
+\begin{table}[htbp]
+\centering
+\caption{Danh mục đầy đủ 18 tệp mã nguồn Java trong hệ thống Đ02.}
+\label{tab:all-classes}
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{\color{dauRed}Gói (\texttt{vn.dau.cntt.diem.*})} & \textbf{\color{dauRed}Tên lớp / Record / Enum} & \textbf{\color{dauRed}Nhiệm vụ chính} \\
+\midrule
+\texttt{model} & \texttt{SinhVien}, \texttt{HocPhan}, \texttt{Diem} & Các \texttt{record} bất biến lõi kèm tính điểm tổng kết 10--30--60. \\
+\texttt{model} & \texttt{KetQuaSinhVien}, \texttt{CanhBaoHocVu} & Bản ghi kết quả tổng hợp và thông điệp cảnh báo học vụ. \\
+\texttt{model} & \texttt{HocLuc}, \texttt{KiemTraDuLieu} & \texttt{enum} xếp loại dùng \texttt{switch expression} và tiện ích kiểm tra chuỗi/điểm. \\
+\texttt{model} & \texttt{DuLieuKhongHopLeException}, \texttt{KhongTimThayException} & Hai lớp ngoại lệ miền kế thừa \texttt{RuntimeException}. \\
+\texttt{luutru} & \texttt{KhoDuLieuDiem}, \texttt{LuuTruTepService} & Kho \texttt{ConcurrentHashMap} + \texttt{ReentrantLock} theo lớp và đọc/ghi CSV UTF-8. \\
+\texttt{nghiepvu} & \texttt{NghiepVuDiem}, \texttt{TacVuNenService} & Streams thống kê GPA/Top 3, cảnh báo \texttt{Optional} và luồng nền \texttt{ScheduledExecutorService}. \\
+\texttt{mang} & \texttt{MayChuDiem}, \texttt{XuLyKetNoiClient}, \texttt{BoXuLyLenh} & Máy chủ TCP đa luồng, bộ xử lý kết nối có timeout và bộ phân tích lệnh. \\
+\texttt{giaodien} & \texttt{MayKhachGiangVien} & Ứng dụng console phía giảng viên giao tiếp với máy chủ qua TCP Socket. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:all-classes} giúp giảng viên và người bảo trì định vị nhanh bất kỳ chức năng nào trong cây mã nguồn. Ngoài ra, ba tệp dữ liệu nền trong \texttt{data/} có tiêu đề lần lượt là \texttt{maSV,hoTen,maLop} (\texttt{sinhvien.csv}), \texttt{maHP,tenHP,soTinChi} (\texttt{hocphan.csv}) và \texttt{maSV,maHP,hocKy,chuyenCan,giuaKy,cuoiKy} (\texttt{diem.csv}), còn tệp xuất báo cáo \texttt{bang-diem.csv} có cấu trúc 6 cột \texttt{MaSV,HoTen,MaLop,GPA,XepLoai,CanhBaoHocVu}.
+
+\appchapter{Bảng tự kiểm trước khi nộp}
+\label{app:checklist}
+Trước khi in quyển và nộp báo cáo, nhóm thực hiện tự kiểm tra và đánh dấu vào từng mục dưới đây theo mẫu hướng dẫn của học phần:
+
+\begin{itemize}[label=$\square$, leftmargin=1.8em, itemsep=4pt]
+  \item Sản phẩm chạy được trên máy khác (qua tệp đóng gói \texttt{.jar} và mạng nội bộ TCP), không chỉ trên máy của nhóm.
+  \item Đã chạy thử demo trên đúng môi trường JDK 21 sẽ sử dụng khi bảo vệ (\texttt{kiemthu.bat}, \texttt{chay-server.bat}, \texttt{chay-client.bat}).
+  \item Mã nguồn nằm trên kho \texttt{git} (\texttt{\DiaChiGit}), lịch sử commit phản ánh quá trình phát triển dự án.
+  \item Có tệp \texttt{README.md} và các kịch bản \texttt{.bat} đầy đủ để người khác biên dịch, đóng gói và chạy lại hệ thống.
+  \item Mọi hình ảnh, bảng biểu và khung mã nguồn đều có chú thích, có nhãn (\texttt{\textbackslash label}) và được dẫn chiếu bằng \texttt{\textbackslash ref} ngay trong thân bài kèm đoạn giải thích.
+  \item Mọi mục tiêu nêu ở Chương 1 đều được đối chiếu đầy đủ kết quả đạt được ở Chương 5.
+  \item Mọi con số trong báo cáo (39/39 ca kiểm thử, thông lượng 22~ms / 9.090,9 req/s, 0 bản ghi bị mất) đều trùng khớp với kết quả chạy thật, không ước lượng hay bịa đặt.
+  \item Mọi tài liệu trong \texttt{refs.bib} đều được trích dẫn ít nhất một lần trong các chương, đồng thời dữ liệu và tệp CSV mẫu đều ghi rõ nguồn gốc.
+  \item Đã khai báo trung thực phạm vi sử dụng công cụ AI hỗ trợ ở Chương 5 và nắm vững toàn bộ mã nguồn để giải thích khi bảo vệ.
+  \item Đã rà soát bản PDF sau khi biên dịch trên Overleaf để bảo đảm không còn ký tự lỗi font tiếng Việt, tham chiếu \texttt{??} hay nội dung mẫu dư thừa.
 \end{itemize}
 
-\section*{C. Nhận xét của giảng viên hướng dẫn}
-\addcontentsline{toc}{section}{C. Nhận xét của giảng viên hướng dẫn}
-\begin{tcolorbox}[colback=white, colframe=dauGrayBg, boxrule=1pt, arc=3pt, height=5.0cm]
-\dotfill\\[8pt]
-\dotfill\\[8pt]
-\dotfill\\[8pt]
-\dotfill\\[8pt]
+\begin{luuy}
+Trước khi nộp bản chính thức, cần kiểm tra lại toàn bộ tệp PDF xuất ra từ Overleaf để chắc chắn mọi khung ảnh minh chứng thực tế đã hiển thị rõ nét, không còn mục nào sót nội dung mẫu hoặc lỗi tràn lề.
+\end{luuy}
+
+\appchapter{Nhận xét của giảng viên hướng dẫn}
+\label{app:review}
+Phần này dành cho giảng viên hướng dẫn ghi nhận xét đánh giá và chấm điểm chính thức cho đồ án của nhóm:
+
+\vspace{6pt}
+\begin{tcolorbox}[colback=white, colframe=dauGrayBg, boxrule=1pt, arc=3pt, top=10pt, bottom=10pt, left=10pt, right=10pt]
+\dotfill\\[10pt]
+\dotfill\\[10pt]
+\dotfill\\[10pt]
+\dotfill\\[10pt]
+\dotfill\\[10pt]
 \dotfill
 \end{tcolorbox}
 
-\vspace{8pt}
+\vspace{14pt}
 \noindent
-\begin{minipage}[t]{0.48\textwidth}
-\textbf{\color{dauRed}Điểm số}\\[6pt]
-Bằng số: \dotfill\\[6pt]
+\begin{minipage}[t]{0.46\textwidth}
+\textbf{\color{dauRed}Điểm số}\\[10pt]
+Bằng số: \dotfill\\[10pt]
 Bằng chữ: \dotfill
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.48\textwidth}
 \centering
 \textit{Đà Nẵng, ngày \dots\ tháng \dots\ năm 2026}\\
-\textit{Giảng viên hướng dẫn}\\[1.4cm]
+\textit{Giảng viên hướng dẫn}\\[1.6cm]
 \textbf{\GiangVienHD}
 \end{minipage}
 

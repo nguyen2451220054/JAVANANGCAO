@@ -20,7 +20,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Máy chủ TCP đa luồng phục vụ nhiều giảng viên nhập điểm, tra cứu và thống kê đồng thời.
+ * Máy chủ TCP đa luồng phục vụ nhiều giảng viên nhập điểm, tra cứu và thống kê
+ * đồng thời.
  */
 public class MayChuDiem implements AutoCloseable {
 
@@ -32,6 +33,7 @@ public class MayChuDiem implements AutoCloseable {
     private final int soLuongLuong;
     private final KhoDuLieuDiem kho;
     private final NghiepVuDiem nghiepVu;
+    @SuppressWarnings("unused")
     private final LuuTruTepService luuTru;
     private final TacVuNenService tacVuNen;
     private final BoXuLyLenh boXuLyLenh;
@@ -89,7 +91,8 @@ public class MayChuDiem implements AutoCloseable {
     }
 
     /**
-     * Khởi động máy chủ ở chế độ không chặn (mở luồng riêng chạy accept), thuận tiện cho kiểm thử.
+     * Khởi động máy chủ ở chế độ không chặn (mở luồng riêng chạy accept), thuận
+     * tiện cho kiểm thử.
      */
     public synchronized void khoiDongKhongChan() throws IOException {
         if (dangChay) {
@@ -189,7 +192,8 @@ public class MayChuDiem implements AutoCloseable {
     }
 
     /**
-     * Nạp dữ liệu từ thư mục data; nếu chưa có tệp thì khởi tạo dữ liệu mẫu sẵn sàng demo.
+     * Nạp dữ liệu từ thư mục data; nếu chưa có tệp thì khởi tạo dữ liệu mẫu sẵn
+     * sàng demo.
      */
     public static void napHoacTaoDuLieuMau(KhoDuLieuDiem kho, LuuTruTepService luuTru) throws IOException {
         if (luuTru.napDuLieu(kho)) {
