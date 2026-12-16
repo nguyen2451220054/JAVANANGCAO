@@ -63,3 +63,27 @@ Tài liệu tổng hợp các câu hỏi giảng viên thường hỏi khi bảo
 - **Trả lời**:
   - `BoXuLyLenh.parseDiem` bắt `NumberFormatException` và ném `DuLieuKhongHopLeException` kèm nguyên nhân gốc, trả về `ERR|...` chứ không làm sập luồng phục vụ client.
   - `BoXuLyLenh.xuLyCsv` chuẩn hóa đường dẫn bằng `.normalize()` và kiểm tra `tepDich.startsWith(thuMucGoc)` để chặn lỗ hổng thoát thư mục (*path traversal*).
+
+---
+
+## Phần 5. Trả lời nhanh khi giảng viên hỏi: "Đoạn này có tác dụng gì? Nếu xóa đi thì sao?"
+
+Khi giảng viên chỉ vào một đoạn code bất kỳ, hãy trả lời theo 3 bước: **(1) Mục đích 1 câu → (2) Hậu quả cụ thể nếu xóa → (3) Ca kiểm thử chứng minh**.
+
+| Tệp & vị trí | Đoạn code quan trọng | Tác dụng | Hậu quả nếu xóa / viết sai |
+|---|---|---|---|
+| `KiemTraDuLieu.java` (L32–36) | `Double.isFinite(diem)` | Chặn `NaN` và `Infinity` trước khi xét `[0, 10]` | `NaN < 0` và `NaN > 10` đều `false`, nên `NaN` lọt qua và làm hỏng GPA |
+| `KiemTraDuLieu.java` (L22–25) | Chặn `,`, `\|`, `\n`, `\r` | Ngăn dữ liệu chứa ký tự phân tách CSV / TCP | Tên hoặc mã có dấu `,` hay xuống dòng làm lệch cột CSV / vỡ gói `OK\|...` |
+| `KhoDuLieuDiem.java` (L34) | `khoaTheoLop.computeIfAbsent(...)` | Cấp nguyên tử đúng 1 `ReentrantLock` cho mỗi lớp | Dùng `if (!containsKey) put` có thể sinh 2 khóa khác nhau → mất cập nhật |
+| `KhoDuLieuDiem.java` (L158–169) | `lock.unlock()` trong `finally` | Luôn nhả khóa dù bên trong văng `KhongTimThayException` | Gặp lỗi tìm học phần sẽ giữ khóa vĩnh viễn → treo cả lớp |
+| `KhoDuLieuDiem.java` (L58–78, L154–171) | Khóa 2 lớp theo `compareTo` & re-check `maLop` | Chống deadlock khi đổi lớp và tránh khóa nhầm lớp cũ | Vừa đổi lớp vừa `nhapDiem` đồng thời có thể deadlock hoặc mất đồng bộ |
+| `KhoDuLieuDiem.java` (L150) | `List.copyOf(ds)` | Trả bản sao bất biến cho luồng đọc (`NghiepVuDiem`, CSV) | Trả `ArrayList` gốc sẽ ném `ConcurrentModificationException` khi vừa đọc vừa ghi |
+| `LuuTruTepService.java` (L191–198) | Ghi `.tmp` rồi `Files.move(..., REPLACE_EXISTING)` | Ghi tệp nguyên tử | Ghi thẳng tệp chính nếu ngắt giữa chừng sẽ làm hỏng dữ liệu CSV |
+| `LuuTruTepService.java` (L216–219) | Kiểm tra cột đầu khớp tiêu đề rồi mới bỏ dòng 1 | Hỗ trợ cả CSV có và không có dòng tiêu đề | Luôn bỏ qua dòng 1 sẽ mất sinh viên/học phần đầu tiên khi file không header |
+| `NghiepVuDiem.java` (L59) | `tongTinChi == 0 ? 0.0 : ...` | Xử lý sinh viên mới chưa có điểm | Chia `0.0 / 0` ra `NaN` → `HocLuc.tu(NaN)` ném lỗi ở `XEM`/`TOP`/`THONGKE` |
+| `NghiepVuDiem.java` (L76–81) | `TreeMap` trong `tinhGpaTheoKy` | Giữ các học kỳ sắp tăng dần (`2024-1`, `2024-2`, ...) | Dùng `HashMap` làm đảo thứ tự kỳ → cảnh báo **2 kỳ liên tiếp** bị sai |
+| `TacVuNenService.java` (L69–76) | `try-catch` trong `chayMotChuKyAnToan()` | Bắt lỗi I/O tạm thời của luồng nền | Nếu văng exception không bắt, `ScheduledExecutorService` ngừng hẳn các chu kỳ sau |
+| `MayChuDiem.java` (L30), `XuLyKetNoiClient.java` (L72), `MayKhachGiangVien.java` (L80) | Dòng đánh dấu `<<END>>` (`DAU_KET_THUC`) | Báo kết thúc phản hồi nhiều dòng (`XEM`, `TOP`, `THONGKE`) | Client không biết server đã gửi xong chưa → treo ở `in.readLine()` |
+| `XuLyKetNoiClient.java` (L45–47) | `s.setSoTimeout(thoiGianChoMs)` | Tự đóng kết nối treo quá 300 giây | 20 client treo sẽ chiếm cạn bể luồng cố định, chặn client thứ 21 |
+| `BoXuLyLenh.java` (L307–314) | `!tepDich.startsWith(thuMucGoc)` | Chặn thoát thư mục (*path traversal*) | Lệnh `CSV ../../file.csv` có thể ghi ra ngoài thư mục `data/` |
+| `BoXuLyLenh.java` (L324–349) | `tachToken` xử lý ngoặc kép `"..."` | Giữ nguyên họ tên/tên học phần có khoảng trắng | Dùng `split("\\s+")` làm vỡ lệnh `THEM SV SV08 "Nguyễn Thị Lan" K21C` |
