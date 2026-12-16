@@ -2,6 +2,8 @@
 
 Tài liệu này được cập nhật sau mỗi chức năng hoàn thành để bạn nắm chắc toàn bộ mã nguồn, liên hệ với 6 chương slide Java và tự tin trình bày khi bảo vệ.
 
+> **Xem thêm:** Bản giải thích chi tiết từng đoạn code theo số dòng của đủ **17 tệp Java** nằm tại [giai-thich-chi-tiet-tung-doan-code.md](giai-thich-chi-tiet-tung-doan-code.md). Slide thuyết trình Canva: https://canva.link/dzw9ji7mpixjz9q
+
 ---
 
 ## CHỨC NĂNG 1 (`CN01`): MÔ HÌNH DỮ LIỆU, XẾP LOẠI VÀ NGOẠI LỆ NGHIỆP VỤ

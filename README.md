@@ -92,3 +92,13 @@ Chạy toàn bộ 39 ca kiểm thử (`CN01` – `CN11`) bằng tệp batch ở 
 ```cmd
 kiemthu.bat
 ```
+
+---
+
+## 8. Tài nguyên thuyết trình & Giải thích mã nguồn
+
+- **Slide thuyết trình (Canva)**: https://canva.link/dzw9ji7mpixjz9q
+- **Giải thích chi tiết từng đoạn code (17 tệp Java)**: [docs/giai-thich-chi-tiet-tung-doan-code.md](docs/giai-thich-chi-tiet-tung-doan-code.md)
+- **Tổng hợp giải thích theo chức năng & câu hỏi bảo vệ**: [docs/giai-thich-code.md](docs/giai-thich-code.md) · [docs/cau-hoi-bao-ve.md](docs/cau-hoi-bao-ve.md)
+- **Sơ đồ thiết kế hệ thống**: [docs/so-do/](docs/so-do/)
+- **Báo cáo LaTeX & gói Overleaf**: [report/main.tex](report/main.tex) · [AJP201_Nhom01_De02_Overleaf.zip](AJP201_Nhom01_De02_Overleaf.zip)
